@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>B2B Fiber — Ethernet Xpress</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --navy:#0D2347;--navy2:#1B3A6B;--teal:#0B7285;--cyan:#06B6D4;
+  --bg:#EEF4FA;--card:#fff;--text:#0F172A;--muted:#475569;--hint:#94A3B8;
+  --border:#E2E8F0;--surface:#F1F5F9;
+  --green:#16A34A;--gbg:#DCFCE7;--gbr:#86EFAC;
+  --amber:#D97706;--abg:#FEF3C7;--abr:#FCD34D;
+  --red:#DC2626;--rbg:#FEF2F2;--rbr:#FCA5A5;
+  --purple:#7C3AED;--pbg:#EDE9FE;--pbr:#C4B5FD;
+  --blue:#1D4ED8;--bbg:#EFF6FF;--bbr:#BFDBFE;
+  --sh:0 2px 8px rgba(0,0,0,.07),0 8px 24px rgba(0,0,0,.05);
+  --r:14px;--rs:8px;
+}
+body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px}
+#app{max-width:860px;margin:0 auto;min-height:100vh}
+
+/* TOP BAR */
+.tb{background:var(--navy);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:600}
+.tb-logo{display:flex;align-items:center;gap:9px}
+.tb-mark{width:32px;height:32px;background:var(--cyan);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff}
+.tb-name{color:#fff;font-weight:700;font-size:13px}
+.tb-right{display:flex;gap:7px}
+.tbadge{border-radius:50px;padding:3px 10px;font-size:10px;font-weight:700;letter-spacing:.3px}
+.tbadge-cyan{background:rgba(6,182,212,.15);border:1px solid rgba(6,182,212,.25);color:var(--cyan)}
+.tbadge-purple{background:rgba(124,58,237,.15);border:1px solid rgba(124,58,237,.25);color:#A78BFA}
+
+/* PHASE BAR */
+.pb{background:var(--navy2);padding:8px 16px;display:flex;align-items:center;justify-content:center;gap:0;overflow-x:auto;white-space:nowrap}
+.ps{display:inline-flex;align-items:center;gap:4px;flex-shrink:0}
+.pd{width:19px;height:19px;border-radius:50%;border:2px solid rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:rgba(255,255,255,.28);flex-shrink:0}
+.pd.dn{background:var(--cyan);border-color:var(--cyan);color:#fff}
+.pd.ac{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 0 3px rgba(6,182,212,.2)}
+.pd.kd{border-color:rgba(167,139,250,.35);color:rgba(167,139,250,.4)}
+.pd.kd.dn{background:var(--purple);border-color:var(--purple);color:#fff}
+.pd.kd.ac{border-color:#A78BFA;color:#A78BFA;box-shadow:0 0 0 3px rgba(124,58,237,.2)}
+.pl{font-size:8px;color:rgba(255,255,255,.28);font-weight:600;letter-spacing:.2px}
+.ps.ac .pl,.ps.dn .pl{color:rgba(255,255,255,.7)}
+.pln{width:20px;height:2px;background:rgba(255,255,255,.1);margin:0 2px;flex-shrink:0}
+.pln.dn{background:var(--cyan)}
+
+/* CARD */
+.card{background:var(--card);margin:18px 16px;border-radius:18px;box-shadow:var(--sh);overflow:hidden;animation:fu .28s ease}
+.card.kc{border:1.5px solid var(--pbr)}
+@keyframes fu{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.ch{padding:22px 24px 0}
+.cb{padding:18px 24px 22px}
+.cn{display:flex;gap:10px;padding:0 24px 20px}
+.bk{background:transparent;border:1.5px solid var(--border);color:var(--muted);border-radius:50px;padding:10px 18px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .2s}
+.bk:hover{border-color:var(--teal);color:var(--teal)}
+.bp{background:var(--navy2);color:#fff;border:none;border-radius:50px;padding:12px 22px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s;flex:2}
+.bp:hover:not([disabled]){background:var(--teal);transform:translateY(-1px)}
+.bp[disabled]{background:var(--border);color:var(--hint);cursor:not-allowed;transform:none}
+.bg{background:var(--green);color:#fff;border:none;border-radius:50px;padding:12px 22px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;width:100%;transition:all .2s}
+.bg:hover{background:#15803D;transform:translateY(-1px)}
+.ba{background:var(--amber);color:#fff;border:none;border-radius:50px;padding:12px 22px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;width:100%;transition:all .2s}
+.ba:hover{background:#B45309}
+.bpu{background:var(--purple);color:#fff;border:none;border-radius:50px;padding:12px 22px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;width:100%;transition:all .2s}
+.bpu:hover{background:#6D28D9;transform:translateY(-1px)}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:50px;margin-bottom:10px;font-size:10px;font-weight:700;letter-spacing:.4px;text-transform:uppercase}
+.bd-t{background:rgba(11,114,133,.1);color:var(--teal)}
+.bd-p{background:var(--pbg);color:var(--purple)}
+.bd-b{background:var(--bbg);color:var(--blue)}
+.bd-g{background:var(--gbg);color:var(--green)}
+.bd-a{background:var(--abg);color:var(--amber)}
+.bd-r{background:var(--rbg);color:var(--red)}
+
+/* FORM */
+.fg{display:flex;flex-direction:column;gap:12px}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fr3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.f{display:flex;flex-direction:column;gap:4px}
+label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+label .req{color:var(--red);margin-left:2px}
+label .auto{background:var(--bbg);color:var(--blue);font-size:9px;padding:1px 6px;border-radius:50px;margin-left:4px;font-weight:700}
+label .ov-btn{background:var(--abg);color:var(--amber);font-size:9px;padding:1px 6px;border-radius:50px;margin-left:4px;font-weight:700;cursor:pointer;border:none;font-family:inherit}
+label .ov-btn:hover{background:var(--amber);color:#fff}
+input,select,textarea{font-family:'Sora',sans-serif;font-size:14px;border:1.5px solid var(--border);border-radius:var(--r);padding:10px 12px;color:var(--text);background:var(--card);outline:none;transition:all .2s;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(11,114,133,.1)}
+input::placeholder,textarea::placeholder{color:var(--hint)}
+.f-auto{border-color:var(--bbr)!important;background:var(--bbg)!important;color:var(--blue)!important;font-family:'IBM Plex Mono',monospace;font-weight:600;font-size:13px!important}
+.f-ov{border-color:var(--abr)!important;background:var(--abg)!important}
+textarea{resize:vertical;min-height:68px}
+.fh{font-size:10px;color:var(--hint);margin-top:2px}
+
+/* GST SEARCH */
+.gst-wrap{position:relative}
+.gst-row{display:flex;gap:8px}
+.gst-row input{flex:1}
+.gst-btn{background:var(--navy2);color:#fff;border:none;border-radius:var(--r);padding:0 14px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;flex-shrink:0}
+.gst-btn:hover{background:var(--teal)}
+.gst-dd{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--card);border:1.5px solid var(--border);border-radius:var(--r);box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:300;overflow:hidden;max-height:280px;overflow-y:auto}
+.gi{padding:11px 13px;cursor:pointer;border-bottom:1px solid var(--border);transition:background .15s}
+.gi:last-child{border-bottom:none}
+.gi:hover{background:var(--surface)}
+.gi-name{font-size:13px;font-weight:700;margin-bottom:3px}
+.gi-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:3px}
+.gtag{font-size:9px;font-weight:700;padding:1px 6px;border-radius:50px}
+.gtag-g{background:var(--bbg);color:var(--blue);font-family:'IBM Plex Mono',monospace}
+.gtag-c{background:var(--pbg);color:var(--purple);font-family:'IBM Plex Mono',monospace}
+.gtag-t{background:var(--surface);color:var(--muted)}
+.gtag-s{background:var(--gbg);color:var(--green)}
+.gi-addr{font-size:10px;color:var(--muted)}
+.gst-loading{padding:14px;text-align:center;color:var(--muted);font-size:12px;display:flex;align-items:center;justify-content:center;gap:7px}
+.co-sel{background:var(--bbg);border:1.5px solid var(--bbr);border-radius:var(--r);padding:13px 15px;position:relative;margin-bottom:4px}
+.co-name{font-size:14px;font-weight:800;color:var(--navy2);margin-bottom:5px}
+.co-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:5px}
+.co-ctag{font-size:9px;font-weight:700;padding:2px 8px;border-radius:50px;font-family:'IBM Plex Mono',monospace}
+.co-addr{font-size:11px;color:var(--muted);line-height:1.45}
+.co-chg{position:absolute;top:10px;right:10px;background:transparent;border:1px solid var(--bbr);border-radius:50px;padding:3px 9px;font-size:10px;font-weight:700;color:var(--blue);cursor:pointer;font-family:inherit}
+.co-chg:hover{background:var(--blue);color:#fff}
+.src-strip{background:var(--bbg);border-radius:var(--rs);padding:6px 11px;display:flex;align-items:center;gap:5px;font-size:10px;color:var(--blue);font-weight:600;margin-top:5px}
+
+/* DIVIDER */
+.sdiv{display:flex;align-items:center;gap:8px;margin:14px 0 10px}
+.sdiv-line{flex:1;height:1px;background:var(--border)}
+.sdiv-lbl{font-size:10px;font-weight:700;color:var(--hint);letter-spacing:.4px;text-transform:uppercase;white-space:nowrap}
+
+/* ADDRESS SECTIONS */
+.addr-blk{border:1.5px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:10px}
+.addr-hd{background:var(--surface);padding:10px 13px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none}
+.addr-hd-title{font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px}
+.addr-status{font-size:10px;color:var(--teal);font-weight:700}
+.addr-bd{padding:13px}
+.atype-row{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}
+.atype-btn{border:1.5px solid var(--border);border-radius:50px;padding:4px 12px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;background:var(--card);color:var(--muted);transition:all .2s}
+.atype-btn.sel{border-color:var(--teal);background:rgba(11,114,133,.06);color:var(--teal)}
+.same-badge{background:var(--gbg);border:1px solid var(--gbr);border-radius:var(--rs);padding:7px 11px;font-size:11px;color:#166534;display:flex;align-items:center;gap:6px;font-weight:600}
+
+/* KYC SPECIFIC */
+.kyc-method-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-bottom:16px}
+.km-card{border:2px solid var(--border);border-radius:var(--r);padding:13px 10px;text-align:center;cursor:pointer;transition:all .22s}
+.km-card:hover{border-color:var(--purple);transform:translateY(-2px)}
+.km-card.sel{border-color:var(--purple);background:var(--pbg);box-shadow:0 0 0 4px rgba(124,58,237,.1)}
+.km-icon{font-size:22px;margin-bottom:5px;display:block}
+.km-name{font-size:12px;font-weight:700;margin-bottom:2px}
+.km-sub{font-size:10px;color:var(--muted);line-height:1.3}
+.km-badge{display:inline-block;font-size:9px;padding:2px 7px;border-radius:50px;margin-top:4px;font-weight:700}
+.kb-rec{background:var(--gbg);color:var(--green)}
+.kb-ins{background:var(--pbg);color:var(--purple)}
+.kb-man{background:var(--abg);color:var(--amber)}
+
+.doc-upload{border:2px dashed var(--border);border-radius:var(--r);padding:22px 16px;text-align:center;cursor:pointer;transition:all .2s;background:var(--surface);margin-bottom:11px}
+.doc-upload:hover{border-color:var(--purple);background:var(--pbg)}
+.doc-upload.up{border-color:var(--green);background:var(--gbg);border-style:solid;cursor:default}
+.du-icon{font-size:28px;margin-bottom:6px;display:block}
+.du-title{font-size:13px;font-weight:700;margin-bottom:3px}
+.du-sub{font-size:11px;color:var(--muted)}
+
+/* COMPANY DOCS LIST */
+.doc-list{display:flex;flex-direction:column;gap:9px;margin-bottom:14px}
+.doc-item{border:1.5px solid var(--border);border-radius:var(--r);padding:12px 14px;display:flex;align-items:center;gap:12px;transition:all .2s}
+.doc-item.up{border-color:var(--gbr);background:var(--gbg)}
+.doc-item.req-up{border-color:var(--pbr);background:var(--pbg)}
+.doc-icon{font-size:22px;flex-shrink:0}
+.doc-info{flex:1}
+.doc-name{font-size:13px;font-weight:700;margin-bottom:2px}
+.doc-desc{font-size:11px;color:var(--muted)}
+.doc-action{flex-shrink:0}
+.doc-upload-btn{background:var(--navy2);color:#fff;border:none;border-radius:50px;padding:6px 14px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s}
+.doc-upload-btn:hover{background:var(--teal)}
+.doc-status{font-size:11px;font-weight:700;color:var(--green)}
+
+/* OCR */
+.ocr-box{background:var(--surface);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.ocr-title{font-size:12px;font-weight:700;margin-bottom:9px;display:flex;align-items:center;gap:6px}
+.ocr-row{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--border);font-size:12px}
+.ocr-row:last-child{border-bottom:none}
+.ocr-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.ocr-dot.pn{background:var(--hint)}
+.ocr-dot.pg{background:var(--amber);animation:pulse .6s infinite}
+.ocr-dot.dn{background:var(--green)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.ocr-val{margin-left:auto;font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--hint)}
+.ocr-val.ok{color:var(--green);font-weight:600}
+
+/* SELFIE */
+.cam-box{border:2px solid var(--border);border-radius:var(--r);padding:20px;text-align:center;margin-bottom:12px;transition:all .25s}
+.cam-box.active{border-color:var(--cyan);background:#F0F9FF}
+.cam-box.done{border-color:var(--green);background:var(--gbg)}
+.cam-frame{width:100px;height:100px;border-radius:50%;background:var(--surface);margin:0 auto 10px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.cam-frame.live{background:#0D2347}
+.cam-scan{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);animation:scan 1.4s ease-in-out infinite}
+@keyframes scan{0%{top:0%}100%{top:100%}}
+
+/* LIVENESS */
+.lv-bar{background:var(--border);border-radius:50px;height:5px;margin:6px 0;overflow:hidden}
+.lv-fill{height:100%;border-radius:50px;background:linear-gradient(90deg,var(--teal),var(--cyan));transition:width .3s ease}
+
+/* FACE MATCH */
+.fm-row{display:flex;align-items:center;gap:10px;margin-bottom:13px}
+.fm-photo{width:72px;height:72px;border-radius:50%;background:var(--surface);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:30px}
+.fm-vs{font-size:16px;font-weight:800;text-align:center;min-width:36px}
+.fm-result{border-radius:var(--r);padding:13px 14px;display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.fm-result.pass{background:var(--gbg);border:1.5px solid var(--gbr)}
+.fm-result.fail{background:var(--rbg);border:1.5px solid var(--rbr)}
+.fm-result.pend{background:var(--abg);border:1.5px solid var(--abr)}
+
+/* CAF PREVIEW */
+.caf-preview{background:var(--surface);border-radius:var(--r);border:1.5px solid var(--border);overflow:hidden;margin-bottom:13px}
+.caf-hdr{background:var(--navy2);padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+.caf-hdr-title{color:#fff;font-size:12px;font-weight:700;letter-spacing:.3px}
+.caf-hdr-num{color:var(--cyan);font-family:'IBM Plex Mono',monospace;font-size:11px}
+.caf-sec{padding:12px 16px;border-bottom:1px solid var(--border)}
+.caf-sec:last-child{border-bottom:none}
+.caf-sec-title{font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px}
+.caf-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.caf-item .cl{font-size:9px;color:var(--hint);font-weight:500;margin-bottom:1px}
+.caf-item .cv{font-size:11px;font-weight:700}
+.caf-item .cv.m{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted)}
+
+/* ESIGN */
+.esign-box{border-radius:var(--r);padding:14px;border:1.5px solid var(--border);margin-bottom:12px;transition:all .25s}
+.esign-box.active{border-color:var(--purple);background:var(--pbg)}
+.esign-box.done{border-color:var(--green);background:var(--gbg)}
+.esign-otp{display:flex;gap:7px;margin:9px 0}
+.esign-otp input{width:44px;height:46px;text-align:center;font-size:20px;font-weight:700;border-radius:var(--rs);font-family:'IBM Plex Mono',monospace;border:1.5px solid var(--border);outline:none;padding:6px}
+.sig-canvas{background:#fff;border-radius:var(--rs);padding:11px;margin-top:9px;display:flex;align-items:center;justify-content:space-between;border:1px solid var(--border)}
+.sig-text{font-style:italic;font-size:17px;color:var(--navy2);font-weight:700}
+.sig-meta{font-size:9px;color:var(--hint);text-align:right}
+
+/* VERIFY RESULT */
+.vr-box{text-align:center;padding:20px 14px}
+.vr-spin{width:44px;height:44px;border:4px solid var(--border);border-top-color:var(--purple);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 12px}
+.vr-icon{width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;font-size:26px;animation:pop .4s cubic-bezier(.175,.885,.32,1.275)}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.vr-score{display:inline-block;background:var(--surface);border-radius:50px;padding:3px 14px;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;color:var(--teal);margin-top:5px}
+
+/* MAP */
+#map{width:100%;height:400px;z-index:1}
+.map-wrapper{position:relative;overflow:hidden;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.mo-tl{position:absolute;top:10px;left:10px;z-index:400;pointer-events:none;max-width:240px}
+.mo-tr{position:absolute;top:10px;right:10px;z-index:400;pointer-events:none}
+.mo-bl{position:absolute;bottom:10px;left:10px;right:10px;z-index:400;pointer-events:none}
+.map-tip{background:rgba(13,35,71,.9);border-radius:9px;padding:8px 12px;font-size:11px;color:#fff;font-weight:500;line-height:1.4;backdrop-filter:blur(4px)}
+.map-tip strong{color:var(--cyan)}
+.map-leg{background:rgba(255,255,255,.97);border-radius:9px;padding:9px 11px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.ml-t{font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.ml-r{display:flex;align-items:center;gap:6px;padding:1px 0;font-size:10px;font-weight:600}
+.ml-sq{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+.ml-ci{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.map-rag{background:rgba(255,255,255,.97);border-radius:9px;padding:7px 11px;display:flex;align-items:center;gap:5px;flex-wrap:wrap;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.rs{display:flex;align-items:center;gap:4px;font-size:10px;font-weight:700;white-space:nowrap}
+.rp{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.rp.g{background:var(--green)}.rp.a{background:var(--amber)}.rp.r{background:var(--red)}
+.rdiv{width:1px;height:12px;background:var(--border)}
+.dist-card{position:absolute;top:10px;right:10px;z-index:400;background:rgba(255,255,255,.97);border-radius:11px;padding:12px 14px;min-width:172px;box-shadow:0 4px 14px rgba(0,0,0,.16);pointer-events:none}
+.dc-l{font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.dc-v{font-size:25px;font-weight:800;font-family:'IBM Plex Mono',monospace;line-height:1;margin-bottom:3px}
+.dc-v.g{color:var(--green)}.dc-v.a{color:var(--amber)}.dc-v.r{color:var(--red)}
+.dc-n{font-size:10px;color:var(--muted);line-height:1.3}
+.dc-n strong{color:var(--text);font-weight:600}
+.dc-s{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:50px;font-size:9px;font-weight:700;margin-top:5px;letter-spacing:.3px}
+.dc-s.g{background:var(--gbg);color:var(--green)}.dc-s.a{background:var(--abg);color:var(--amber)}.dc-s.r{background:var(--rbg);color:var(--red)}
+.calc-ov{position:absolute;inset:0;background:rgba(255,255,255,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:450;backdrop-filter:blur(3px)}
+.th-row{background:var(--surface);border-radius:var(--r);padding:10px 14px;margin-bottom:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ts{display:flex;align-items:center;gap:4px}
+.ts-pip{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.ts-i{width:62px;font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;border:1.5px solid var(--border);border-radius:7px;padding:3px 6px;outline:none;text-align:center}
+.ts-i.g:focus{border-color:var(--green)}.ts-i.a:focus{border-color:var(--amber)}
+
+/* RESULT */
+.rh{border-radius:var(--r);padding:18px;text-align:center;margin-bottom:12px;border:2px solid transparent}
+.rh.green{background:linear-gradient(135deg,#F0FDF4,var(--gbg));border-color:var(--gbr)}
+.rh.amber{background:linear-gradient(135deg,#FFFBEB,var(--abg));border-color:var(--abr)}
+.rh.red{background:linear-gradient(135deg,#FFF5F5,var(--rbg));border-color:var(--rbr)}
+.rh-i{font-size:38px;margin-bottom:6px;display:block}
+.rh-c{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.rh-c.green{color:var(--green)}.rh-c.amber{color:var(--amber)}.rh-c.red{color:var(--red)}
+.rh-t{font-size:17px;font-weight:800;margin-bottom:4px;letter-spacing:-.3px}
+.rh-t.green{color:#14532D}.rh-t.amber{color:#78350F}.rh-t.red{color:#7F1D1D}
+.rh-s{font-size:12px;line-height:1.5}
+.rh-s.green{color:#166534}.rh-s.amber{color:#92400E}.rh-s.red{color:#991B1B}
+.rh-m{display:flex;justify-content:center;gap:16px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(0,0,0,.07)}
+.mv{text-align:center}
+.mv-v{font-size:15px;font-weight:800;font-family:'IBM Plex Mono',monospace;display:block}
+.mv-v.g{color:var(--green)}.mv-v.a{color:var(--amber)}.mv-v.r{color:var(--red)}
+.mv-l{font-size:9px;color:var(--muted);font-weight:600;letter-spacing:.3px;text-transform:uppercase}
+.wn{background:var(--surface);border-radius:var(--r);padding:12px 14px;margin-bottom:12px}
+.wn-t{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px}
+.wn-s{display:flex;align-items:flex-start;gap:8px;padding:5px 0;border-bottom:1px solid var(--border)}
+.wn-s:last-child{border-bottom:none;padding-bottom:0}
+.wn-n{width:19px;height:19px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;flex-shrink:0;color:#fff;margin-top:1px}
+.wn-n.g{background:var(--green)}.wn-n.a{background:var(--amber)}.wn-n.r{background:var(--red)}
+.wn-tx{font-size:12px;line-height:1.45}
+.wn-tx strong{font-weight:700}
+
+/* PLAN CARDS */
+.plan-card{border:2px solid var(--border);border-radius:var(--r);padding:12px;cursor:pointer;transition:all .22s;position:relative;margin-bottom:9px}
+.plan-card:hover{border-color:var(--teal)}
+.plan-card.sel{border-color:var(--teal);background:rgba(11,114,133,.04);box-shadow:0 0 0 4px rgba(11,114,133,.1)}
+.plan-card.pop{border-color:var(--navy2)}
+.pop-b{position:absolute;top:-8px;right:11px;background:var(--navy2);color:#fff;font-size:9px;font-weight:700;padding:2px 9px;border-radius:50px;letter-spacing:.4px}
+.plan-row{display:flex;align-items:center;gap:9px}
+.plan-spd{background:var(--navy2);color:#fff;border-radius:7px;padding:6px 10px;text-align:center;flex-shrink:0}
+.sp-n{font-size:17px;font-weight:800;font-family:'IBM Plex Mono',monospace;line-height:1}
+.sp-u{font-size:8px;color:rgba(255,255,255,.5);font-weight:600;letter-spacing:.4px}
+.plan-info{flex:1}
+.plan-nm{font-size:13px;font-weight:700;margin-bottom:3px}
+.plan-tags{display:flex;flex-wrap:wrap;gap:3px}
+.pt{background:var(--surface);color:var(--muted);font-size:9px;padding:2px 6px;border-radius:50px;font-weight:500}
+.pt.sla{background:var(--pbg);color:var(--purple);font-weight:700}
+.pt.ott{background:var(--surface);color:var(--teal);font-weight:700}
+.pt.sup{background:var(--gbg);color:var(--green);font-weight:700}
+.plan-pr{text-align:right;flex-shrink:0}
+.pr-v{font-size:18px;font-weight:800;color:var(--navy2);font-family:'IBM Plex Mono',monospace;line-height:1}
+.pr-u{font-size:10px;color:var(--muted)}
+.sel-ck{width:18px;height:18px;background:var(--teal);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:9px;position:absolute;bottom:9px;right:9px}
+
+/* PAYMENT */
+.pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:14px}
+.pay-card{border:1.5px solid var(--border);border-radius:var(--r);padding:10px;text-align:center;cursor:pointer;transition:all .2s}
+.pay-card:hover{border-color:var(--teal)}
+.pay-card.sel{border-color:var(--teal);background:rgba(11,114,133,.04)}
+.pay-icon{width:28px;height:28px;background:var(--navy2);color:#fff;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;margin:0 auto 5px}
+.pay-nm{font-size:11px;font-weight:700}
+.pay-su{font-size:10px;color:var(--muted)}
+
+/* SUCCESS */
+.succ-wrap{text-align:center;padding:32px 20px 26px}
+.succ-icon{font-size:42px;margin-bottom:12px;animation:pop .5s cubic-bezier(.175,.885,.32,1.275)}
+.succ-tags{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+.stag{font-size:9px;padding:2px 9px;border-radius:50px;font-weight:700;letter-spacing:.3px}
+
+/* MISC */
+.spin{animation:spin .8s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.info-box{background:var(--bbg);border:1px solid var(--bbr);border-radius:var(--r);padding:11px 13px;font-size:11px;color:var(--blue);line-height:1.55;margin-top:4px}
+.warn-box{background:var(--abg);border:1px solid var(--abr);border-radius:var(--r);padding:11px 13px;font-size:11px;color:#92400E;line-height:1.55}
+.ov-note{background:var(--abg);border:1px solid var(--abr);border-radius:var(--rs);padding:7px 11px;font-size:11px;color:#92400E;margin-top:5px;display:flex;align-items:flex-start;gap:6px}
+.review-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(0,0,0,.04);font-size:12px}
+.review-row:last-child{border-bottom:none;padding-top:7px;margin-top:3px}
+.rv-l{color:var(--muted)}.rv-v{font-weight:700;text-align:right}
+.total-row .rv-l{font-size:14px;font-weight:700;color:var(--text)}
+.total-row .rv-v{font-size:19px;font-weight:800;color:var(--navy2);font-family:'IBM Plex Mono',monospace}
+.otp-row{display:flex;gap:6px;margin:7px 0}
+.otp-row input{width:44px;height:46px;text-align:center;font-size:20px;font-weight:700;border:1.5px solid var(--border);border-radius:var(--rs);font-family:'IBM Plex Mono',monospace;outline:none;padding:6px;transition:border-color .2s}
+.otp-row input:focus{border-color:var(--teal)}
+.tl-item{display:flex;gap:9px;padding:6px 0;border-bottom:1px solid var(--border)}
+.tl-item:last-child{border-bottom:none}
+.tl-dot{width:7px;height:7px;border-radius:50%;margin-top:7px;flex-shrink:0}
+.tl-done{background:var(--green)}.tl-pend{background:var(--hint)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ═══ DATA ═════════════════════════════════════════════════════════════════
+
+var GST_DB=[
+  {legalName:'ETHERNET XPRESS INDIA PRIVATE LIMITED',tradeName:'Ethernet Xpress',gstin:'30AABCE1234F1Z5',cin:'U64200GA2010PTC006423',type:'Private Ltd',status:'Active',state:'Goa',regAddr:'Survey No. 125, EDC Complex, Panaji, North Goa, Goa - 403001',locations:[{addr:'Survey No. 125, EDC Complex, Panaji, North Goa, Goa - 403001',gstin:'30AABCE1234F1Z5'}]},
+  {legalName:'GOA SHIPYARD LIMITED',tradeName:'GSL',gstin:'30AADCG0279R1Z2',cin:'U35111GA1967GOI000354',type:'Govt. Undertaking',status:'Active',state:'Goa',regAddr:'Vaddem, Vasco da Gama, South Goa, Goa - 403802',locations:[{addr:'Vaddem, Vasco da Gama, South Goa, Goa - 403802',gstin:'30AADCG0279R1Z2'}]},
+  {legalName:'HOLIDAY INN GOA CANDOLIM',tradeName:'Holiday Inn',gstin:'30AAECH5623J1ZD',cin:'U55101GA2005PLC004578',type:'Private Ltd',status:'Active',state:'Goa',regAddr:'Candolim Beach Road, Calangute, North Goa, Goa - 403515',locations:[{addr:'Candolim Beach Road, Calangute, North Goa, Goa - 403515',gstin:'30AAECH5623J1ZD'},{addr:'Baga Road, Calangute, Goa - 403516',gstin:'30AAECH5623J1ZE'}]},
+  {legalName:'TATA CONSULTANCY SERVICES LIMITED',tradeName:'TCS',gstin:'27AAACT2727Q1ZW',cin:'L22210MH1995PLC084781',type:'Public Ltd',status:'Active',state:'Maharashtra',regAddr:'9th Floor, Nirmal Building, Nariman Point, Mumbai - 400021',locations:[{addr:'SEZ, Dona Paula, Panaji, Goa - 403004',gstin:'30AAACT2727Q1ZB'},{addr:'Plot 7, Technology Park, Margao, Goa - 403601',gstin:'30AAACT2727Q1ZC'}]},
+  {legalName:'INFOSYS LIMITED',tradeName:'Infosys',gstin:'29AABCI1681J1ZP',cin:'L85110KA1981PLC013115',type:'Public Ltd',status:'Active',state:'Karnataka',regAddr:'Electronics City, Hosur Road, Bengaluru - 560100',locations:[{addr:'Panaji Tech Park, Goa - 403001',gstin:'30AABCI1681J1ZB'}]},
+  {legalName:'CANARA BANK',tradeName:'Canara Bank',gstin:'29AAACS8577K1Z2',cin:'L65110KA1906GOI000017',type:'Public Sector Bank',status:'Active',state:'Karnataka',regAddr:'112, J.C. Road, Bengaluru - 560002',locations:[{addr:'18 June Road, Panaji, Goa - 403001',gstin:'30AAACS8577K1Z3'},{addr:'Main Road, Mapusa, North Goa, Goa - 403507',gstin:'30AAACS8577K1Z4'}]},
+  {legalName:'GOA UNIVERSITY',tradeName:'Goa University',gstin:'30AAAJG0312E1ZB',cin:'',type:'University',status:'Active',state:'Goa',regAddr:'Taleigao Plateau, Bambolim, North Goa, Goa - 403206',locations:[{addr:'Taleigao Plateau, Bambolim, Goa - 403206',gstin:'30AAAJG0312E1ZB'}]},
+  {legalName:'KIRLOSKAR ELECTRIC COMPANY LIMITED',tradeName:'Kirloskar Electric',gstin:'29AABCK1023B1ZS',cin:'L31100KA1946PLC001506',type:'Public Ltd',status:'Active',state:'Karnataka',regAddr:'Rajajinagar Industrial Area, Bengaluru - 560044',locations:[{addr:'Survey No. 23, Udyambag Industrial Area, Belagavi - 590008',gstin:'29AABCK1023B1Z9'},{addr:'Plot 14, Angol Industrial Area, Belagavi - 590009',gstin:'29AABCK1023B1ZA'}]},
+  {legalName:'K.L.E. SOCIETY',tradeName:'KLE',gstin:'29AAACK0001E1Z1',cin:'',type:'Society',status:'Active',state:'Karnataka',regAddr:'Nehru Nagar, Belagavi - 590010',locations:[{addr:'Nehru Nagar, Belagavi - 590010',gstin:'29AAACK0001E1Z1'},{addr:'JNMC Campus, Nehru Nagar, Belagavi - 590010',gstin:'29AAACK0001E1Z2'}]},
+  {legalName:'STATE BANK OF INDIA - BELGAUM CIRCLE',tradeName:'SBI Belagavi',gstin:'29AAACS3518C1Z2',cin:'L55230WB1955GOI048415',type:'Public Sector Bank',status:'Active',state:'Karnataka',regAddr:'College Road, Belagavi - 590001',locations:[{addr:'College Road, Belagavi - 590001',gstin:'29AAACS3518C1Z2'},{addr:'Tilakwadi, Belagavi - 590006',gstin:'29AAACS3518C1Z3'},{addr:'Shahapur, Belagavi - 590003',gstin:'29AAACS3518C1Z4'}]},
+  {legalName:'HITECH ENGINEERS (BELAGAVI) PRIVATE LIMITED',tradeName:'Hitech Engineers',gstin:'29AABCH8831K1Z7',cin:'U28910KA2005PTC036721',type:'Private Ltd',status:'Active',state:'Karnataka',regAddr:'Plot 12, Udyambag, Belagavi - 590008',locations:[{addr:'Plot 12, Udyambag, Belagavi - 590008',gstin:'29AABCH8831K1Z7'}]},
+  {legalName:'WIPRO LIMITED',tradeName:'Wipro',gstin:'29AAACW4786F1ZT',cin:'L32102KA1945PLC020800',type:'Public Ltd',status:'Active',state:'Karnataka',regAddr:'Doddakannelli, Sarjapur Road, Bengaluru - 560035',locations:[{addr:'Survey 73/3, Verna Industrial Estate, South Goa - 403722',gstin:'30AAACW4786F1ZA'}]},
+  {legalName:'BELAGAVI CITY CORPORATION',tradeName:'BCC',gstin:'29AAAJB0001A1Z2',cin:'',type:'Municipal Corp',status:'Active',state:'Karnataka',regAddr:'Dr. Ambedkar Road, Belagavi - 590001',locations:[{addr:'Dr. Ambedkar Road, Belagavi - 590001',gstin:'29AAAJB0001A1Z2'}]},
+  {legalName:'JAIN IRRIGATION SYSTEMS LIMITED',tradeName:'Jain Irrigation',gstin:'27AAACJ4609A1ZS',cin:'L29120MH1986PLC042028',type:'Public Ltd',status:'Active',state:'Maharashtra',regAddr:'Jain Plastic Park, Jalgaon, Maharashtra - 425001',locations:[{addr:'Survey No. 124, Angol Road, Belagavi - 590009',gstin:'29AAACJ4609A1Z8'}]},
+];
+
+var NODES={
+  goa:[{id:'GOA-PNJ-01',name:'Panaji Central Exchange',lat:15.4983,lng:73.8278,type:'exchange'},{id:'GOA-PNJ-02',name:'Panaji Altinho Node',lat:15.5010,lng:73.8320,type:'node'},{id:'GOA-PNJ-03',name:'Panaji Fontainhas Hub',lat:15.4960,lng:73.8350,type:'node'},{id:'GOA-PNJ-04',name:'Santa Cruz Splitter',lat:15.5050,lng:73.8205,type:'splitter'},{id:'GOA-PRV-01',name:'Porvorim Exchange',lat:15.5263,lng:73.8423,type:'exchange'},{id:'GOA-PRV-02',name:'Porvorim Mall Node',lat:15.5195,lng:73.8461,type:'node'},{id:'GOA-PRV-03',name:'Alto Porvorim Hub',lat:15.5302,lng:73.8370,type:'node'},{id:'GOA-MPS-01',name:'Mapusa Exchange',lat:15.5936,lng:73.8153,type:'exchange'},{id:'GOA-MPS-02',name:'Mapusa Market Node',lat:15.5972,lng:73.8197,type:'node'},{id:'GOA-CLG-01',name:'Calangute Exchange',lat:15.5440,lng:73.7536,type:'exchange'},{id:'GOA-CLG-02',name:'Candolim Node',lat:15.5165,lng:73.7622,type:'node'},{id:'GOA-CLG-03',name:'Anjuna Hub',lat:15.5747,lng:73.7393,type:'node'},{id:'GOA-VSC-01',name:'Vasco Exchange',lat:15.3982,lng:73.8113,type:'exchange'},{id:'GOA-VSC-02',name:'Vasco City Node',lat:15.4025,lng:73.8068,type:'node'},{id:'GOA-MGO-01',name:'Margao Exchange',lat:15.2832,lng:73.9862,type:'exchange'},{id:'GOA-MGO-02',name:'Margao Market Node',lat:15.2780,lng:73.9910,type:'node'},{id:'GOA-MGO-03',name:'Fatorda Hub',lat:15.2950,lng:73.9820,type:'node'}],
+  belagavi:[{id:'BLG-TWD-01',name:'Tilakwadi Exchange',lat:15.8560,lng:74.4962,type:'exchange'},{id:'BLG-TWD-02',name:'Tilakwadi Node A',lat:15.8531,lng:74.5010,type:'node'},{id:'BLG-TWD-03',name:'Tilakwadi Node B',lat:15.8593,lng:74.4915,type:'node'},{id:'BLG-CTR-01',name:'Belagavi City Exchange',lat:15.8497,lng:74.4977,type:'exchange'},{id:'BLG-CTR-02',name:'Chikodi Road Node',lat:15.8450,lng:74.5030,type:'node'},{id:'BLG-CTR-03',name:'Rajnagar Hub',lat:15.8415,lng:74.4935,type:'node'},{id:'BLG-CTR-04',name:'Hindwadi Node',lat:15.8360,lng:74.5080,type:'node'},{id:'BLG-SHP-01',name:'Shahapur Exchange',lat:15.8693,lng:74.5201,type:'exchange'},{id:'BLG-SHP-02',name:'Shahapur Node',lat:15.8740,lng:74.5145,type:'node'},{id:'BLG-ANG-01',name:'Angol Exchange',lat:15.8620,lng:74.4750,type:'exchange'},{id:'BLG-ANG-02',name:'Angol Node',lat:15.8672,lng:74.4698,type:'node'},{id:'BLG-NNR-01',name:'Nehru Nagar Exchange',lat:15.8390,lng:74.4862,type:'exchange'},{id:'BLG-NNR-02',name:'Nehru Nagar Node',lat:15.8352,lng:74.4920,type:'node'},{id:'BLG-NNR-03',name:'KHB Colony Hub',lat:15.8430,lng:74.4806,type:'node'},{id:'BLG-OUT-01',name:'Udyambag Node',lat:15.8690,lng:74.5430,type:'node'}]
+};
+var RB={goa:{center:[15.51,73.795],zoom:12},belagavi:{center:[15.8497,74.4977],zoom:13}};
+
+var PLANS={
+  goa:{
+    lite:[{id:'gl1',name:'Starter 150',speed:150,su:'Mbps',fup:'300 GB',pfu:'5 Mbps',price:695,ott:15,pop:false},{id:'gl2',name:'Standard 150',speed:150,su:'Mbps',fup:'700 GB',pfu:'10 Mbps',price:999,ott:15,pop:true},{id:'gl3',name:'Premium 300',speed:300,su:'Mbps',fup:'1.5 TB',pfu:'25 Mbps',price:1499,ott:15,pop:false},{id:'gl4',name:'Super 300',speed:300,su:'Mbps',fup:'3 TB',pfu:'50 Mbps',price:1999,ott:15,pop:false}],
+    max:[{id:'gm1',name:'Starter+',speed:200,su:'Mbps',fup:'400 GB',pfu:'5 Mbps',price:920,ott:23,pop:false},{id:'gm2',name:'Standard+',speed:200,su:'Mbps',fup:'800 GB',pfu:'10 Mbps',price:1224,ott:23,pop:true},{id:'gm3',name:'Premium+',speed:500,su:'Mbps',fup:'1.6 TB',pfu:'25 Mbps',price:1724,ott:23,pop:false},{id:'gm5',name:'Ultra+',speed:1,su:'Gbps',fup:'4.5 TB',pfu:'100 Mbps',price:3999,ott:23,pop:false}],
+    corp:[{id:'gc1',name:'SME 100',speed:100,su:'Mbps',fup:'Unlimited',pfu:'—',price:4499,sla:'99.5%',sup:'Business Hrs',staticip:true,pop:false},{id:'gc2',name:'SME 300',speed:300,su:'Mbps',fup:'Unlimited',pfu:'—',price:8999,sla:'99.5%',sup:'Business Hrs',staticip:true,pop:true},{id:'gc3',name:'ILL 100',speed:100,su:'Mbps',fup:'Dedicated',pfu:'100 Mbps',price:18999,sla:'99.9%',sup:'24×7',staticip:true,pop:false},{id:'gc4',name:'ILL 300',speed:300,su:'Mbps',fup:'Dedicated',pfu:'300 Mbps',price:42999,sla:'99.9%',sup:'24×7',staticip:true,pop:false},{id:'gc5',name:'ILL 1G',speed:1,su:'Gbps',fup:'Dedicated',pfu:'1 Gbps',price:89999,sla:'99.99%',sup:'24×7 NOC',staticip:true,pop:false}]
+  },
+  belagavi:{
+    lite:[{id:'bl1',name:'40 Mbps',speed:40,su:'Mbps',fup:'Unlimited',pfu:'—',price:1197,ott:15,pop:false},{id:'bl2',name:'100 Mbps',speed:100,su:'Mbps',fup:'Unlimited',pfu:'—',price:2097,ott:15,pop:true},{id:'bl3',name:'200 Mbps',speed:200,su:'Mbps',fup:'Unlimited',pfu:'—',price:2697,ott:17,pop:false},{id:'bl4',name:'500 Mbps',speed:500,su:'Mbps',fup:'Unlimited',pfu:'—',price:5997,ott:18,pop:false}],
+    max:[{id:'bm1',name:'40 Max',speed:40,su:'Mbps',fup:'Unlimited',pfu:'—',price:1797,ott:23,pop:false},{id:'bm2',name:'100 Max',speed:100,su:'Mbps',fup:'Unlimited',pfu:'—',price:2697,ott:23,pop:true},{id:'bm3',name:'200 Max',speed:200,su:'Mbps',fup:'Unlimited',pfu:'—',price:3297,ott:23,pop:false},{id:'bm4',name:'500 Max',speed:500,su:'Mbps',fup:'Unlimited',pfu:'—',price:6597,ott:23,pop:false}],
+    corp:[{id:'bc1',name:'SME 100',speed:100,su:'Mbps',fup:'Unlimited',pfu:'—',price:4999,sla:'99.5%',sup:'Business Hrs',staticip:true,pop:false},{id:'bc2',name:'SME 300',speed:300,su:'Mbps',fup:'Unlimited',pfu:'—',price:9999,sla:'99.5%',sup:'Business Hrs',staticip:true,pop:true},{id:'bc3',name:'ILL 100',speed:100,su:'Mbps',fup:'Dedicated',pfu:'100 Mbps',price:21999,sla:'99.9%',sup:'24×7',staticip:true,pop:false},{id:'bc4',name:'ILL 300',speed:300,su:'Mbps',fup:'Dedicated',pfu:'300 Mbps',price:46999,sla:'99.9%',sup:'24×7',staticip:true,pop:false},{id:'bc5',name:'ILL 1G',speed:1,su:'Gbps',fup:'Dedicated',pfu:'1 Gbps',price:96999,sla:'99.99%',sup:'24×7 NOC',staticip:true,pop:false}]
+  }
+};
+
+var PAY=[{id:'upi',name:'UPI',sub:'GPay·PhonePe·Paytm',icon:'₹'},{id:'card',name:'Card',sub:'Credit / Debit',icon:'💳'},{id:'net',name:'Net Banking',sub:'All major banks',icon:'🏦'},{id:'neft',name:'NEFT / RTGS',sub:'Bank transfer',icon:'🏛️'}];
+var SLOTS=['9:00 AM – 11:00 AM','11:00 AM – 1:00 PM','2:00 PM – 4:00 PM','4:00 PM – 6:00 PM'];
+
+// ═══ STATE ════════════════════════════════════════════════════════════════
+/*
+ PHASES (B2B):
+ 0 = Lead intent
+ 1 = B2B enrichment (GST auto-populate)
+ 2 = Map feasibility
+ 3 = Feasibility result
+ 4 = Plan selection
+ 5 = B2B KYC (sub-phases: 0=company docs, 1=signatory identity, 2=board resolution, 3=CAF+esign, 4=kyc result)
+ 6 = Address + Schedule
+ 7 = Payment
+ 8 = Success
+*/
+var S={
+  ph:0, // main phase
+  // Lead
+  contactName:'',mobile:'',email:'',region:'',connType:'b2b',
+  // B2B enrichment
+  compSearch:'',gstSearching:false,gstResults:[],showDD:false,selCo:null,
+  legalName:'',gstin:'',cin:'',regAddr:'',
+  gstinOv:false,cinOv:false,regAddrOv:false,
+  selLoc:null,
+  // Addresses
+  installAddrType:'same',installAddr:{l1:'',l2:'',city:'',state:'',pin:''},
+  billAddrType:'same-reg',billAddr:{l1:'',l2:'',city:'',state:'',pin:''},
+  // Signatory
+  sigName:'',sigDesig:'',sigMobile:'',sigEmail:'',sigPan:'',sigAadhaar:'',
+  // Map
+  pin:null,nearestNode:null,dist:null,ragStatus:'',calc:false,tg:300,ta:800,
+  // Plan
+  bundle:'corp',plan:null,
+  // KYC - Company docs
+  kycSubPh:0,
+  docCoI:false,docGST:false,docPAN:false,docMOA:false,
+  // KYC - Signatory identity
+  sigKycMethod:'',sigDocUploaded:false,sigOcrPh:0,sigOcrFields:{},
+  sigSelfiePh:0,sigLiveness:0,sigFaceScore:0,sigFaceStatus:'',
+  sigKycVerifyPh:0,sigKycApproved:false,
+  // Board resolution
+  boardResUploaded:false,authLetterUploaded:false,
+  // CAF + eSign
+  cafNumber:'',eSignOtpSent:false,eSignOtpVerified:false,eSignSigned:false,
+  // KYC result
+  kycApproved:false,
+  // Schedule
+  installDate:'',installDateLabel:'',installSlot:'',
+  installLine:'',installCity:'',installState:'',installPin:'',
+  // Payment
+  payMethod:'',otpSent:false,otpVerified:false,payProcessing:false,
+};
+var _map=null,_pin=null,_line=null,_cG=null,_cA=null;
+
+// ═══ UTILS ════════════════════════════════════════════════════════════════
+function fmt(n){return new Intl.NumberFormat('en-IN').format(n);}
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function haversine(a,b,c,d){var R=6371000,p1=a*Math.PI/180,p2=c*Math.PI/180,dp=(c-a)*Math.PI/180,dl=(d-b)*Math.PI/180,x=Math.sin(dp/2)*Math.sin(dp/2)+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)*Math.sin(dl/2);return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
+function findNearest(lat,lng){var ns=NODES[S.region]||[],best=null,min=Infinity;for(var i=0;i<ns.length;i++){var d=haversine(lat,lng,ns[i].lat,ns[i].lng);if(d<min){min=d;best=ns[i];}}return{node:best,dist:Math.round(min)};}
+function ragFn(d){return d<=S.tg?'green':d<=S.ta?'amber':'red';}
+function fmtD(m){return m<1000?m+' m':(m/1000).toFixed(2)+' km';}
+function initials(n){return(n||'?').split(' ').slice(0,2).map(function(w){return(w[0]||'').toUpperCase();}).join('')||'?';}
+function genCAF(){return 'EXPL'+(S.region==='goa'?'GA':'BL')+String(Math.floor(100000+Math.random()*900000));}
+function genLeadId(){return 'EXB-'+Date.now().toString().slice(-8);}
+function gstAmt(p){return Math.round(p*0.18);}
+function getPlanList(){var r=S.region||'goa';if(S.connType==='b2b')return(PLANS[r]||{}).corp||[];return(PLANS[r]||{})[S.bundle]||[];}
+function getNextDates(){var days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],mons=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],out=[],today=new Date();for(var i=1;i<=10;i++){var d=new Date(today);d.setDate(d.getDate()+i);if(d.getDay()!==0&&d.getDay()!==6){out.push({day:days[d.getDay()],num:d.getDate(),mon:mons[d.getMonth()],val:d.getDate()+'-'+d.getMonth()+'-'+d.getFullYear()});if(out.length>=4)break;}}return out;}
+function canLead(){var ok=S.contactName.trim()&&/^\d{10}$/.test(S.mobile)&&S.region;return S.connType==='b2b'?ok&&S.compSearch.trim():ok;}
+function canB2B(){return S.gstin&&S.legalName&&S.regAddr&&S.sigName&&S.sigMobile&&S.sigDesig;}
+
+// ═══ GST SEARCH ══════════════════════════════════════════════════════════
+function searchGST(q){
+  if(!q||q.length<2){S.gstResults=[];S.showDD=false;softRenderDD();return;}
+  S.gstSearching=true;S.showDD=true;softRenderDD();
+  clearTimeout(S._gt);
+  S._gt=setTimeout(function(){
+    var lq=q.toLowerCase();
+    S.gstResults=GST_DB.filter(function(c){return c.legalName.toLowerCase().includes(lq)||(c.tradeName&&c.tradeName.toLowerCase().includes(lq))||c.gstin.toLowerCase().includes(lq)||(c.cin&&c.cin.toLowerCase().includes(lq));}).slice(0,8);
+    S.gstSearching=false;softRenderDD();
+  },380);
+}
+function selectCo(i){
+  var c=S.gstResults[i];
+  S.selCo=c;S.legalName=c.legalName;S.gstin=c.gstin;S.cin=c.cin||'';S.regAddr=c.regAddr;
+  S.selLoc=c.locations&&c.locations.length?c.locations[0]:null;
+  S.compSearch=c.legalName;S.showDD=false;S.gstinOv=false;S.cinOv=false;S.regAddrOv=false;
+  render();
+}
+function clearCo(){S.selCo=null;S.legalName='';S.gstin='';S.cin='';S.regAddr='';S.compSearch='';S.selLoc=null;render();}
+function softRenderDD(){var el=document.getElementById('gst-dd');if(el)el.outerHTML=buildDD();}
+function buildDD(){
+  if(!S.showDD)return'<div id="gst-dd"></div>';
+  if(S.gstSearching)return'<div id="gst-dd" class="gst-dd"><div class="gst-loading"><span class="spin">⟳</span> Searching GST portal…</div></div>';
+  if(!S.gstResults.length)return'<div id="gst-dd" class="gst-dd"><div style="padding:12px;text-align:center;color:var(--hint);font-size:12px">No results for "'+esc(S.compSearch)+'"<br>Enter company name manually below</div></div>';
+  var h='<div id="gst-dd" class="gst-dd">';
+  S.gstResults.forEach(function(c,i){
+    h+='<div class="gi" onclick="selectCo('+i+')">'+
+      '<div class="gi-name">'+esc(c.legalName)+(c.tradeName&&c.tradeName!==c.legalName?' <span style="font-weight:500;color:var(--muted);font-size:11px">('+esc(c.tradeName)+')</span>':'')+'</div>'+
+      '<div class="gi-tags">'+
+        '<span class="gtag gtag-g">'+esc(c.gstin)+'</span>'+
+        (c.cin?'<span class="gtag gtag-c">'+esc(c.cin)+'</span>':'')+
+        '<span class="gtag gtag-t">'+esc(c.type)+'</span>'+
+        '<span class="gtag gtag-s">'+esc(c.status)+'</span>'+
+      '</div>'+
+      '<div class="gi-addr">📍 '+esc(c.regAddr.substring(0,80))+'</div>'+
+    '</div>';
+  });
+  return h+'</div>';
+}
+
+// ═══ RENDER ═══════════════════════════════════════════════════════════════
+function render(){
+  document.getElementById('app').innerHTML=buildApp();
+  if(S.ph===2)setTimeout(initMap,50);
+}
+function buildApp(){
+  return buildTB()+buildPB()+
+    (S.ph===0?p0_lead():
+     S.ph===1?p1_b2b():
+     S.ph===2?p2_map():
+     S.ph===3?p3_result():
+     S.ph===4?p4_plan():
+     S.ph===5?p5_kyc():
+     S.ph===6?p6_schedule():
+     S.ph===7?p7_payment():
+     S.ph===8?p8_success():'');
+}
+
+// ─ TOP BAR ─────────────────────────────────────────────────────────────
+function buildTB(){
+  return '<div class="tb"><div class="tb-logo"><div class="tb-mark">EX</div><span class="tb-name">Ethernet Xpress</span></div>'+
+    '<div class="tb-right"><span class="tbadge tbadge-cyan">🗺️ B2B Fiber</span><span class="tbadge tbadge-purple">🏢 Enterprise Track</span></div></div>';
+}
+
+// ─ PHASE BAR ───────────────────────────────────────────────────────────
+function buildPB(){
+  var labels=['Lead','B2B Verify','Map','Result','Plan','B2B KYC','Schedule','Payment','✓'];
+  var kycPhases=[5];
+  var html='<div class="pb">';
+  labels.forEach(function(l,i){
+    var idx=i,done=S.ph>idx,active=S.ph===idx,isKyc=kycPhases.indexOf(idx)>=0;
+    html+='<div class="ps'+(done?' dn':'')+(active?' ac':'')+'">'+
+      '<div class="pd'+(done?' dn':'')+(active?' ac':'')+(isKyc?' kd':'')+'">'+( done?'✓':i+1)+'</div>'+
+      '<div class="pl">'+l+'</div></div>';
+    if(i<labels.length-1)html+='<div class="pln'+(done?' dn':'')+'"></div>';
+  });
+  return html+'</div>';
+}
+
+// ═══ P0: LEAD ══════════════════════════════════════════════════════════
+function p0_lead(){
+  return card('lead','📋 Intent Capture','Start your B2B fiber enquiry','Quick details — full verification in the next step',
+    '<div class="fg">'+
+    // Type selector
+    '<div style="display:grid;grid-template-columns:1fr 1fr;border:1.5px solid var(--border);border-radius:var(--r);overflow:hidden">'+
+      '<div onclick="S.connType=\'b2c\';render()" style="padding:13px;text-align:center;cursor:pointer;border-right:1px solid var(--border);background:'+(S.connType==='b2c'?'rgba(11,114,133,.06)':'')+'">'+
+        '<span style="font-size:20px;display:block;margin-bottom:3px">🏠</span>'+
+        '<div style="font-size:13px;font-weight:700;color:'+(S.connType==='b2c'?'var(--teal)':'var(--muted)')+'">Residential</div>'+
+        '<div style="font-size:10px;color:var(--hint)">Home / WFH</div></div>'+
+      '<div onclick="S.connType=\'b2b\';render()" style="padding:13px;text-align:center;cursor:pointer;background:'+(S.connType==='b2b'?'rgba(124,58,237,.06)':'')+'">'+
+        '<span style="font-size:20px;display:block;margin-bottom:3px">🏢</span>'+
+        '<div style="font-size:13px;font-weight:700;color:'+(S.connType==='b2b'?'var(--purple)':'var(--muted)')+'">Business / B2B</div>'+
+        '<div style="font-size:10px;color:var(--hint)">Office · ILL · Enterprise</div></div>'+
+    '</div>'+
+    '<div class="f"><label>Your name <span class="req">*</span></label>'+
+      '<input type="text" placeholder="Full name" value="'+esc(S.contactName)+'" oninput="S.contactName=this.value"></div>'+
+    '<div class="fr">'+
+      '<div class="f"><label>Mobile <span class="req">*</span></label>'+
+        '<input type="tel" placeholder="10-digit" maxlength="10" value="'+esc(S.mobile)+'" oninput="S.mobile=this.value"></div>'+
+      '<div class="f"><label>Email</label>'+
+        '<input type="email" placeholder="you@company.com" value="'+esc(S.email)+'" oninput="S.email=this.value"></div>'+
+    '</div>'+
+    (S.connType==='b2b'?
+    '<div class="f"><label>Company name <span class="req">*</span></label>'+
+      '<div class="gst-wrap">'+
+        '<div class="gst-row">'+
+          '<input type="text" id="co-search" placeholder="Type company name or GSTIN to search…" value="'+esc(S.compSearch)+'"'+
+            ' oninput="S.compSearch=this.value;searchGST(this.value)"'+
+            ' onfocus="if(S.compSearch.length>1&&!S.selCo){S.showDD=true;softRenderDD()}" style="padding-right:10px">'+
+          '<button class="gst-btn" onclick="searchGST(S.compSearch)" '+(S.compSearch.length<2?'disabled':'')+'>🔍 Search</button>'+
+        '</div>'+buildDD()+
+      '</div>'+
+      '<span class="fh">Searches GST portal — GSTIN · CIN auto-populated on selection</span></div>':'') +
+    '<div class="f"><label>Region <span class="req">*</span></label>'+
+      '<select onchange="S.region=this.value">'+
+        '<option value="">— Select region —</option>'+
+        '<option value="goa"'+(S.region==='goa'?' selected':'')+'>Goa (Panaji · Porvorim · Mapusa · Vasco · Margao)</option>'+
+        '<option value="belagavi"'+(S.region==='belagavi'?' selected':'')+'>Belagavi (Tilakwadi · Shahapur · Angol · Nehru Nagar)</option>'+
+      '</select><span class="fh">Loads fiber network map for your region</span></div>'+
+    '</div>',
+    [{lbl:'Cancel',fn:''}],
+    [{lbl:(S.connType==='b2b'?'Continue to Company Verification →':'Continue to Map Check →'),fn:'if(canLead()){S.ph='+(S.connType==='b2b'?'1':'2')+';render()}',dis:!canLead()}]
+  );
+}
+
+// ═══ P1: B2B ENRICHMENT ════════════════════════════════════════════════
+function p1_b2b(){
+  var co=S.selCo,hasAuto=co!==null;
+  var locOpts=hasAuto&&co.locations&&co.locations.length>1?
+    '<div class="f"><label>GST location <span class="auto">AUTO</span></label>'+
+      '<select onchange="var l=S.selCo.locations[this.value];S.selLoc=l;S.regAddr=l.addr;S.regAddrOv=false;render()">'+
+        co.locations.map(function(l,i){return'<option value="'+i+'"'+(S.selLoc&&S.selLoc.addr===l.addr?' selected':'')+'>'+esc(l.addr)+'</option>';}).join('')+
+      '</select><span class="fh">Multiple GST registrations found — select the site for this installation</span></div>':'';
+  return cardKyc('🏢 B2B Verification — GST Auto-Population','Company details','Auto-populated from GST portal · Override any field if needed',
+    (hasAuto?
+    '<div class="co-sel">'+
+      '<div class="co-name">'+esc(co.legalName)+'</div>'+
+      '<div class="co-tags">'+
+        '<span class="co-ctag" style="background:var(--bbg);color:var(--blue)">'+esc(co.gstin)+'</span>'+
+        (co.cin?'<span class="co-ctag" style="background:var(--pbg);color:var(--purple)">'+esc(co.cin)+'</span>':'')+
+        '<span class="co-ctag" style="background:var(--surface);color:var(--muted);font-family:Sora,sans-serif">'+esc(co.type)+'</span>'+
+        '<span class="co-ctag" style="background:var(--gbg);color:var(--green);font-family:Sora,sans-serif">'+co.status+'</span>'+
+      '</div>'+
+      '<div class="co-addr">📍 '+esc(co.regAddr)+'</div>'+
+      '<button class="co-chg" onclick="clearCo()">Change</button>'+
+      '<div class="src-strip">🔗 GST portal · Legal name verified · '+new Date().toLocaleDateString('en-IN')+'</div>'+
+    '</div>':'') +
+    '<div class="fg" style="margin-top:'+(hasAuto?'12':'0')+'px">'+
+
+    sdiv('📋 Company Identity')+
+    '<div class="f"><label>Legal company name <span class="req">*</span>'+(hasAuto?'<span class="auto">AUTO</span>':'')+'</label>'+
+      '<input type="text" value="'+esc(S.legalName)+'" placeholder="Legal name per GST" oninput="S.legalName=this.value"></div>'+
+    '<div class="fr">'+
+      '<div class="f"><label>GSTIN <span class="req">*</span>'+(hasAuto&&!S.gstinOv?'<span class="auto">AUTO</span> <button class="ov-btn" onclick="S.gstinOv=!S.gstinOv;render()">✏️ Override</button>':S.gstinOv?'<button class="ov-btn" onclick="S.gstinOv=false;S.gstin=S.selCo?S.selCo.gstin:\'\';render()">↩ Restore</button>':'')+'</label>'+
+        '<input type="text" value="'+esc(S.gstin)+'" maxlength="15" class="'+(hasAuto&&!S.gstinOv?'f-auto':S.gstinOv?'f-ov':'')+'" placeholder="15-char GSTIN" oninput="S.gstin=this.value.toUpperCase()"></div>'+
+      '<div class="f"><label>CIN'+(hasAuto&&S.cin&&!S.cinOv?'<span class="auto">AUTO</span> <button class="ov-btn" onclick="S.cinOv=!S.cinOv;render()">✏️</button>':S.cinOv?'<button class="ov-btn" onclick="S.cinOv=false;S.cin=S.selCo&&S.selCo.cin?S.selCo.cin:\'\';render()">↩</button>':'')+'</label>'+
+        '<input type="text" value="'+esc(S.cin)+'" maxlength="21" class="'+(hasAuto&&S.cin&&!S.cinOv?'f-auto':S.cinOv?'f-ov':'')+'" placeholder="CIN (if applicable)" oninput="S.cin=this.value.toUpperCase()"></div>'+
+    '</div>'+
+
+    sdiv('📍 Registered Address')+
+    locOpts+
+    '<div class="f"><label>Registered address <span class="req">*</span>'+(hasAuto&&!S.regAddrOv?'<span class="auto">AUTO</span> <button class="ov-btn" onclick="S.regAddrOv=!S.regAddrOv;render()">✏️ Override</button>':S.regAddrOv?'<button class="ov-btn" onclick="S.regAddrOv=false;S.regAddr=S.selCo?S.selCo.regAddr:\'\';render()">↩ Restore</button>':'')+'</label>'+
+      '<textarea class="'+(hasAuto&&!S.regAddrOv?'f-auto':S.regAddrOv?'f-ov':'')+'" placeholder="Registered address per GST" oninput="S.regAddr=this.value">'+esc(S.regAddr)+'</textarea>'+
+      (S.regAddrOv?'<div class="ov-note">⚠️ Manual override — ensure this matches your GST certificate exactly.</div>':'')+
+    '</div>'+
+
+    sdiv('🔧 Installation Address')+
+    addrBlock('install','inst-body','Where should fiber be installed?',S.installAddrType==='same'?'Same as Registered':'Custom site',
+      '<div class="atype-row">'+
+        atypeBtn('same','Same as Registered','S.installAddrType',S.installAddrType)+
+        atypeBtn('different','Different Site','S.installAddrType',S.installAddrType)+
+      '</div>'+
+      (S.installAddrType==='same'?'<div class="same-badge">✅ Installation = Registered GST address</div>':
+      addrFields('S.installAddr','install')))+
+
+    sdiv('🧾 Billing Address')+
+    addrBlock('bill','bill-body','Where should invoices be sent?',S.billAddrType==='same-reg'?'Same as Registered':S.billAddrType==='same-install'?'Same as Installation':'Custom',
+      '<div class="atype-row">'+
+        atypeBtn('same-reg','Same as Registered','S.billAddrType',S.billAddrType)+
+        atypeBtn('same-install','Same as Installation','S.billAddrType',S.billAddrType)+
+        atypeBtn('different','Different','S.billAddrType',S.billAddrType)+
+      '</div>'+
+      (S.billAddrType!=='different'?'<div class="same-badge">✅ Billing = '+(S.billAddrType==='same-reg'?'Registered address':'Installation address')+'</div>':
+      addrFields('S.billAddr','bill')))+
+
+    sdiv('✍️ Authorised Signatory')+
+    '<div style="background:var(--surface);border-radius:var(--r);padding:14px;margin-bottom:4px">'+
+      '<div style="font-size:11px;font-weight:700;color:var(--purple);margin-bottom:10px;display:flex;align-items:center;gap:6px">👤 Person authorised to sign the CAF and commercial agreement <span style="background:var(--pbg);color:var(--purple);font-size:9px;padding:2px 7px;border-radius:50px;font-weight:700">REQUIRED</span></div>'+
+      '<div class="fg">'+
+        '<div class="fr">'+
+          '<div class="f"><label>Full name <span class="req">*</span></label><input type="text" placeholder="Name as per ID" value="'+esc(S.sigName)+'" oninput="S.sigName=this.value"></div>'+
+          '<div class="f"><label>Designation <span class="req">*</span></label><input type="text" placeholder="CEO / Director / GM" value="'+esc(S.sigDesig)+'" oninput="S.sigDesig=this.value"></div>'+
+        '</div>'+
+        '<div class="fr">'+
+          '<div class="f"><label>Mobile <span class="req">*</span></label><input type="tel" placeholder="10-digit" maxlength="10" value="'+esc(S.sigMobile)+'" oninput="S.sigMobile=this.value"></div>'+
+          '<div class="f"><label>Official email</label><input type="email" placeholder="signatory@company.com" value="'+esc(S.sigEmail)+'" oninput="S.sigEmail=this.value"></div>'+
+        '</div>'+
+        '<div class="fr">'+
+          '<div class="f"><label>PAN (signatory)</label><input type="text" placeholder="ABCDE1234F" maxlength="10" value="'+esc(S.sigPan)+'" oninput="S.sigPan=this.value.toUpperCase()"><span class="fh">For signatory personal KYC</span></div>'+
+          '<div class="f"><label>Aadhaar last 4</label><input type="text" placeholder="XXXX" maxlength="4" value="'+esc(S.sigAadhaar)+'" oninput="S.sigAadhaar=this.value"><span class="fh">Last 4 digits only stored</span></div>'+
+        '</div>'+
+        '<div style="background:var(--pbg);border:1px solid var(--pbr);border-radius:var(--rs);padding:9px 12px;font-size:11px;color:#5B21B6;line-height:1.5">Board Resolution confirming authority will be uploaded in the KYC step.</div>'+
+      '</div>'+
+    '</div>'+
+    '</div>',
+    [{lbl:'← Back',fn:'S.ph=0;render()'}],
+    [{lbl:'Continue to Map Check →',fn:'if(canB2B()){S.ph=2;render()}',dis:!canB2B()}]
+  );
+}
+function sdiv(lbl){return '<div class="sdiv"><div class="sdiv-line"></div><div class="sdiv-lbl">'+lbl+'</div><div class="sdiv-line"></div></div>';}
+function atypeBtn(val,lbl,stateKey,currentVal){return '<button class="atype-btn'+(currentVal===val?' sel':'')+'" onclick="'+stateKey+'=\''+val+'\';render()">'+lbl+'</button>';}
+function addrBlock(id,bodyId,title,status,inner){
+  return '<div class="addr-blk">'+
+    '<div class="addr-hd" onclick="var b=document.getElementById(\''+bodyId+'\');if(b)b.style.display=b.style.display===\'none\'?\'block\':\'none\'">'+
+      '<div class="addr-hd-title">'+title+'</div><div class="addr-status">'+status+'</div>'+
+    '</div>'+
+    '<div id="'+bodyId+'" class="addr-bd">'+inner+'</div>'+
+  '</div>';
+}
+function addrFields(stateRef,pfx){
+  return '<div class="fg">'+
+    '<div class="f"><label>Address line 1</label><input type="text" placeholder="Building / Floor / Unit" value="'+esc(eval(stateRef+'.l1'))+'" oninput="'+stateRef+'.l1=this.value"></div>'+
+    '<div class="f"><label>Address line 2</label><input type="text" placeholder="Street / Area" value="'+esc(eval(stateRef+'.l2'))+'" oninput="'+stateRef+'.l2=this.value"></div>'+
+    '<div class="fr3">'+
+      '<div class="f"><label>City</label><input type="text" placeholder="City" value="'+esc(eval(stateRef+'.city'))+'" oninput="'+stateRef+'.city=this.value"></div>'+
+      '<div class="f"><label>State</label><input type="text" placeholder="State" value="'+esc(eval(stateRef+'.state'))+'" oninput="'+stateRef+'.state=this.value"></div>'+
+      '<div class="f"><label>PIN</label><input type="text" placeholder="6-digit" maxlength="6" value="'+esc(eval(stateRef+'.pin'))+'" oninput="'+stateRef+'.pin=this.value"></div>'+
+    '</div>'+
+  '</div>';
+}
+
+// ═══ P2: MAP ════════════════════════════════════════════════════════════
+function p2_map(){
+  var hasPin=S.pin!==null,r=S.ragStatus;
+  var rl=r==='green'?'🟢 GREEN':r==='amber'?'🟡 AMBER':r==='red'?'🔴 RED':'';
+  return '<div class="card"><div class="ch"><div class="badge bd-p">🗺️ Map Feasibility Check</div>'+
+    '<h2 style="font-size:21px;font-weight:800;margin-bottom:5px;letter-spacing:-.4px">Drop your location pin</h2>'+
+    '<p style="color:var(--muted);font-size:13px">Tap the map to calculate Haversine distance to nearest fiber node</p></div>'+
+    '<div class="cb" style="padding-bottom:9px">'+
+    '<div class="th-row">'+
+      '<span style="font-size:11px;font-weight:700">Thresholds:</span>'+
+      '<div class="ts"><div class="ts-pip" style="background:var(--green)"></div><span style="font-size:11px;font-weight:600;color:var(--green)">G≤</span><input class="ts-i g" type="number" value="'+S.tg+'" min="50" max="499" oninput="S.tg=parseInt(this.value)||300;if(S.dist)S.ragStatus=ragFn(S.dist);redrawCircles()"><span style="font-size:11px;color:var(--muted)">m</span></div>'+
+      '<div class="ts"><div class="ts-pip" style="background:var(--amber)"></div><span style="font-size:11px;font-weight:600;color:var(--amber)">A≤</span><input class="ts-i a" type="number" value="'+S.ta+'" min="300" max="2000" oninput="S.ta=parseInt(this.value)||800;if(S.dist)S.ragStatus=ragFn(S.dist);redrawCircles()"><span style="font-size:11px;color:var(--muted)">m</span></div>'+
+      '<div class="ts"><div class="ts-pip" style="background:var(--red)"></div><span style="font-size:11px;font-weight:600;color:var(--red)">R&gt;'+S.ta+'m</span></div>'+
+    '</div></div>'+
+    '<div class="map-wrapper">'+
+      '<div id="map"></div>'+
+      (!hasPin?'<div class="mo-tl"><div class="map-tip"><span style="font-size:14px">👆</span> <strong>Tap map</strong> to drop pin and check fiber availability at that exact location</div></div>':'')+
+      (hasPin&&r?'<div class="dist-card"><div class="dc-l">Distance to fiber</div><div class="dc-v '+r[0]+'">'+fmtD(S.dist)+'</div><div class="dc-n">Nearest: <strong>'+(S.nearestNode?S.nearestNode.name:'—')+'</strong></div><div class="dc-s '+r[0]+'">'+rl+'</div></div>':'')+
+      '<div class="mo-tr"><div class="map-leg"><div class="ml-t">Network</div><div class="ml-r"><div class="ml-sq" style="background:var(--navy2)"></div>Exchange</div><div class="ml-r"><div class="ml-ci" style="background:var(--teal)"></div>Node</div><div class="ml-r"><div class="ml-ci" style="background:var(--cyan)"></div>Splitter</div>'+(hasPin?'<div class="ml-r"><div class="ml-ci" style="background:#E11D48"></div>Your pin</div>':'')+'</div></div>'+
+      '<div class="mo-bl"><div class="map-rag" id="rag-bar">'+ragBarH()+'</div></div>'+
+      (S.calc?'<div class="calc-ov"><div style="width:34px;height:34px;border:4px solid var(--border);border-top-color:var(--teal);border-radius:50%;animation:spin 1s linear infinite;margin-bottom:8px"></div><div style="font-size:12px;font-weight:600;color:var(--navy2)">Finding nearest node…</div></div>':'')+
+    '</div>'+
+    '<div class="cb" style="padding-top:11px">'+
+    (hasPin&&r?
+      '<div style="border-radius:var(--rs);padding:9px 12px;display:flex;align-items:center;gap:9px;font-size:12px;background:'+(r==='green'?'var(--gbg)':r==='amber'?'var(--abg)':'var(--rbg)')+';border:1px solid '+(r==='green'?'var(--gbr)':r==='amber'?'var(--abr)':'var(--rbr)')+'">' +
+        '<span style="font-size:18px">'+(r==='green'?'✅':r==='amber'?'⚠️':'❌')+'</span>'+
+        '<div><div style="font-weight:700">'+(r==='green'?'Active coverage — direct order eligible':r==='amber'?'Extended range — NOC feasibility check required':'Beyond current network boundary')+'</div>'+
+        '<div style="font-size:11px;color:var(--muted)">'+(S.nearestNode?S.nearestNode.id+' · '+S.nearestNode.type:'—')+' · '+fmtD(S.dist||0)+'</div></div></div>'
+      :'<div style="background:var(--surface);border-radius:var(--r);padding:14px;text-align:center;color:var(--muted);font-size:13px">📍 Drop a pin to check coverage</div>')+
+    '</div>'+
+    '<div class="cn"><button class="bk" onclick="S.ph=1;render()">← Back</button>'+
+    '<button class="bp" onclick="if(S.pin&&S.ragStatus){S.ph=3;render()}" '+(hasPin&&r?'':'disabled')+'>See Feasibility Report →</button></div></div>';
+}
+function ragBarH(){return '<div class="rs"><div class="rp g"></div><span>Green ≤'+S.tg+'m</span></div><div class="rdiv"></div><div class="rs"><div class="rp a"></div><span>Amber '+(S.tg+1)+'–'+S.ta+'m</span></div><div class="rdiv"></div><div class="rs"><div class="rp r"></div><span>Red &gt;'+S.ta+'m</span></div>';}
+function initMap(){
+  var rb=RB[S.region];if(!rb||!document.getElementById('map'))return;
+  _map=L.map('map',{zoomControl:true,attributionControl:false}).setView(rb.center,rb.zoom);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(_map);
+  (NODES[S.region]||[]).forEach(function(n){
+    var isEx=n.type==='exchange',isSp=n.type==='splitter';
+    var ic=L.divIcon({className:'',html:'<div style="width:'+(isEx?13:9)+'px;height:'+(isEx?13:9)+'px;border-radius:'+(isEx?'3px':'50%')+';background:'+(isEx?'#1B3A6B':isSp?'#06B6D4':'#0B7285')+';border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)"></div>',iconSize:[isEx?13:9,isEx?13:9],iconAnchor:[isEx?6:4,isEx?6:4]});
+    L.marker([n.lat,n.lng],{icon:ic}).addTo(_map).bindTooltip('<b>'+n.name+'</b><br>'+n.id+' · '+n.type,{direction:'top',offset:[0,-6]});
+  });
+  if(S.pin){placePin(S.pin.lat,S.pin.lng,false);redrawCircles();}
+  _map.on('click',function(e){doCalc(e.latlng.lat,e.latlng.lng);});
+}
+function placePin(lat,lng,calc){
+  if(_pin)_map.removeLayer(_pin);if(_line)_map.removeLayer(_line);
+  var ic=L.divIcon({className:'',html:'<div style="width:14px;height:14px;border-radius:50% 50% 50% 0;background:#E11D48;border:3px solid #fff;transform:rotate(-45deg);box-shadow:0 2px 5px rgba(0,0,0,.4)"></div>',iconSize:[14,20],iconAnchor:[7,20]});
+  _pin=L.marker([lat,lng],{icon:ic,draggable:true}).addTo(_map).bindTooltip('Your location · Drag to adjust',{direction:'top',offset:[0,-22]});
+  _pin.on('dragend',function(e){var p=e.target.getLatLng();doCalc(p.lat,p.lng);});
+  S.pin={lat:lat,lng:lng};if(calc)calcCore(lat,lng);
+}
+function doCalc(lat,lng){
+  S.calc=true;
+  var mw=document.querySelector('.map-wrapper');
+  if(mw&&!document.querySelector('.calc-ov')){var d=document.createElement('div');d.className='calc-ov';d.innerHTML='<div style="width:34px;height:34px;border:4px solid var(--border);border-top-color:var(--teal);border-radius:50%;animation:spin 1s linear infinite;margin-bottom:8px"></div><div style="font-size:12px;font-weight:600;color:var(--navy2)">Finding nearest node…</div>';mw.appendChild(d);}
+  placePin(lat,lng,false);setTimeout(function(){calcCore(lat,lng);},800);
+}
+function calcCore(lat,lng){
+  var res=findNearest(lat,lng);
+  S.nearestNode=res.node;S.dist=res.dist;S.ragStatus=ragFn(res.dist);S.calc=false;S.pin={lat:lat,lng:lng};
+  redrawCircles();if(_line)_map.removeLayer(_line);
+  if(res.node){
+    var col=S.ragStatus==='green'?'#16A34A':S.ragStatus==='amber'?'#D97706':'#DC2626';
+    _line=L.polyline([[lat,lng],[res.node.lat,res.node.lng]],{color:col,weight:2.5,dashArray:'5 4',opacity:.85}).addTo(_map);
+    L.tooltip({permanent:true,direction:'center'}).setLatLng([(lat+res.node.lat)/2,(lng+res.node.lng)/2]).setContent('<span style="font-family:IBM Plex Mono,monospace;font-weight:700;font-size:11px;background:rgba(255,255,255,.92);padding:2px 7px;border-radius:5px;box-shadow:0 1px 4px rgba(0,0,0,.12)">'+fmtD(res.dist)+'</span>').addTo(_map);
+  }
+  render();setTimeout(initMap,0);
+}
+function redrawCircles(){
+  if(!_map)return;
+  if(_cG)_map.removeLayer(_cG);if(_cA)_map.removeLayer(_cA);
+  if(S.pin){
+    _cG=L.circle([S.pin.lat,S.pin.lng],{radius:S.tg,color:'#16A34A',fillColor:'#16A34A',fillOpacity:.07,weight:1.5,dashArray:'5 4'}).addTo(_map);
+    _cA=L.circle([S.pin.lat,S.pin.lng],{radius:S.ta,color:'#D97706',fillColor:'#D97706',fillOpacity:.04,weight:1.5,dashArray:'5 4'}).addTo(_map);
+  }
+}
+
+// ═══ P3: RESULT ═════════════════════════════════════════════════════════
+function p3_result(){
+  var r=S.ragStatus;
+  var configs={
+    green:{ic:'🟢',ch:'GREEN CHANNEL — DIRECT ORDER',ti:'Coverage Confirmed — Proceed to Plan & Order',su:'Your premises are within our active fiber zone. No site survey required — proceed directly to plan selection and B2B onboarding.'},
+    amber:{ic:'🟡',ch:'AMBER CHANNEL — NOC VERIFICATION',ti:'Possible Coverage — Backend Feasibility Check',su:'Your premises are within extended range. NOC team will verify infrastructure capacity and confirm within the same business day.'},
+    red:{ic:'🔴',ch:'RED CHANNEL — OUTSIDE COVERAGE',ti:'Outside Service Area — Enquiry Recorded',su:'Your premises are beyond our active network boundary. Your B2B enquiry is logged and your area is flagged for priority expansion.'}
+  };
+  var cfg=configs[r]||configs.red;
+  var nc=r[0];
+  var steps=r==='green'?[['Proceed to plan selection','ILL · Managed ILL · SME Broadband · SIP Trunk'],['B2B KYC','Company docs + signatory identity + board resolution + eSign CAF'],['Commercial agreement & payment','SLA terms, pricing, and activation within 48–72 hours']]:
+    r==='amber'?[['NOC feasibility check initiated','Backend team verifies infrastructure at your exact site'],['Site survey if required','Engineer confirms cable routing and duct availability'],['Confirmation same business day','SMS + email with serviceability confirmation']]:
+    [['B2B enquiry recorded',S.legalName+' logged in expansion CRM'],['Area flagged for planning','Your site informs next-phase network rollout'],['Notification when available','Direct contact when fiber reaches your premises'],['Interim options','Radio / VSAT / managed WAN available — speak to our team']];
+  return '<div class="card"><div class="ch"><div class="badge '+(r==='green'?'bd-g':r==='amber'?'bd-a':'bd-r')+'">'+cfg.ic+' '+cfg.ch+'</div>'+
+    '<h2 style="font-size:20px;font-weight:800;margin-bottom:5px;letter-spacing:-.3px">Feasibility Report</h2>'+
+    '<p style="color:var(--muted);font-size:13px">Haversine distance to nearest fiber network element</p></div>'+
+    '<div class="cb">'+
+
+    '<div style="background:var(--surface);border-radius:var(--r);padding:11px 13px;margin-bottom:12px;display:flex;align-items:center;gap:11px">'+
+      '<div style="width:36px;height:36px;border-radius:50%;background:var(--navy2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0;font-family:IBM Plex Mono,monospace">'+initials(S.contactName)+'</div>'+
+      '<div><div style="font-size:13px;font-weight:700">'+esc(S.contactName)+' · '+esc(S.legalName)+'</div>'+
+      '<div style="font-size:11px;color:var(--muted)">'+S.mobile+(S.email?' · '+S.email:'')+(S.region?' · '+(S.region==='goa'?'Goa':'Belagavi'):'')+'</div></div>'+
+      '<div style="margin-left:auto;text-align:right"><div style="font-size:9px;font-weight:700;color:var(--hint);text-transform:uppercase;letter-spacing:.3px">Lead ID</div><div style="font-family:IBM Plex Mono,monospace;font-size:11px;font-weight:600">'+genLeadId()+'</div></div>'+
+    '</div>'+
+
+    '<div class="rh '+r+'"><span class="rh-i">'+cfg.ic+'</span>'+
+      '<div class="rh-c '+r+'">'+cfg.ch+'</div>'+
+      '<div class="rh-t '+r+'">'+cfg.ti+'</div>'+
+      '<div class="rh-s '+r+'">'+cfg.su+'</div>'+
+      '<div class="rh-m">'+
+        '<div class="mv"><span class="mv-v '+nc+'">'+fmtD(S.dist)+'</span><span class="mv-l">Distance</span></div>'+
+        '<div class="mv"><span class="mv-v '+nc+'">'+(S.nearestNode?S.nearestNode.type:'—')+'</span><span class="mv-l">Node type</span></div>'+
+        '<div class="mv"><span class="mv-v '+nc+'">'+(r==='green'?'48 hrs':r==='amber'?'1 day':'Watchlist')+'</span><span class="mv-l">'+(r==='green'?'To activate':r==='amber'?'To confirm':'Status')+'</span></div>'+
+      '</div></div>'+
+
+    '<div class="wn"><div class="wn-t">What happens next</div>'+
+      steps.map(function(s,i){return'<div class="wn-s"><div class="wn-n '+nc+'">'+(i+1)+'</div><div class="wn-tx"><strong>'+s[0]+'</strong><br>'+s[1]+'</div></div>';}).join('')+
+    '</div>'+
+
+    (r==='green'?'<button class="bg" onclick="S.ph=4;render()">🚀 Continue to Plan Selection →</button><div style="text-align:center;font-size:11px;color:var(--hint);margin-top:7px">No site survey required · 48–72 hr activation</div>':
+     r==='amber'?'<button class="ba" onclick="S.ph=4;render()">📋 Submit NOC Check & Browse Plans →</button>':
+     '<div style="background:var(--rbg);border:1.5px solid var(--rbr);border-radius:var(--r);padding:14px;text-align:center">'+
+       '<div style="font-size:14px;font-weight:800;color:var(--red);margin-bottom:5px">❌ Outside coverage</div>'+
+       '<div style="font-size:12px;color:#991B1B;margin-bottom:10px">Your B2B enquiry is recorded. We\'ll reach out when fiber reaches your premises.</div>'+
+       '<button onclick="S.ph=4;render()" style="background:var(--red);color:#fff;border:none;border-radius:50px;padding:9px 20px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">✓ Enquiry Confirmed</button>'+
+     '</div>')+
+
+    '</div><div class="cn"><button class="bk" onclick="S.ph=2;render()">← Recheck Location</button>'+
+    (r!=='red'?'<button class="bp" onclick="S.ph=4;render()">'+(r==='green'?'Continue to Plans →':'Browse Plans →')+'</button>':'')+
+    '</div></div>';
+}
+
+// ═══ P4: PLAN SELECTION ════════════════════════════════════════════════
+function p4_plan(){
+  var plans=getPlanList();
+  var plansHtml=plans.map(function(p){
+    var sel=S.plan&&S.plan.id===p.id;
+    return '<div class="plan-card '+(sel?'sel':'')+(p.pop?' pop':'')+'" onclick="selPlan(\''+p.id+'\')">'+
+      (p.pop?'<div class="pop-b">★ POPULAR</div>':'')+
+      '<div class="plan-row">'+
+        '<div class="plan-spd"><div class="sp-n">'+p.speed+'</div><div class="sp-u">'+p.su+'</div></div>'+
+        '<div class="plan-info">'+
+          '<div class="plan-nm">'+p.name+'</div>'+
+          '<div class="plan-tags">'+
+            '<span class="pt">📦 '+p.fup+'</span>'+
+            (p.fup!=='Dedicated'?'<span class="pt">🔁 '+p.pfu+'</span>':'')+
+            (p.ott?'<span class="pt ott">🎬 '+p.ott+' OTT</span>':'')+
+            (p.sla?'<span class="pt sla">SLA '+p.sla+'</span>':'')+
+            (p.sup?'<span class="pt sup">'+p.sup+'</span>':'')+
+            (p.staticip?'<span class="pt" style="background:var(--bbg);color:var(--blue);font-weight:700">Static IP</span>':'')+
+          '</div>'+
+        '</div>'+
+        '<div class="plan-pr"><div class="pr-v">₹'+fmt(p.price)+'</div><div class="pr-u">/mo+GST</div></div>'+
+      '</div>'+
+      (sel?'<div class="sel-ck">✓</div>':'')+
+    '</div>';
+  }).join('');
+  return '<div class="card"><div class="ch"><div class="badge bd-p">🏢 B2B Plans</div>'+
+    '<h2 style="font-size:21px;font-weight:800;margin-bottom:5px;letter-spacing:-.4px">Select your B2B service</h2>'+
+    '<p style="color:var(--muted);font-size:13px">All corporate plans include static IP, dedicated account manager, and SLA guarantee</p></div>'+
+    '<div class="cb">'+
+    '<div style="max-height:420px;overflow-y:auto;padding-right:2px">'+plansHtml+'</div>'+
+    '<div class="info-box" style="margin-top:4px">🏢 <strong>B2B Note:</strong> ILL plans include BGP peering, reverse DNS, and carrier-grade redundancy. Final pricing subject to site survey confirmation. SLA credits apply if uptime falls below guaranteed levels.</div>'+
+    '</div>'+
+    '<div class="cn"><button class="bk" onclick="S.ph=3;render()">← Back</button>'+
+    '<button class="bp" onclick="if(S.plan){S.ph=5;S.kycSubPh=0;render()}" '+(S.plan?'':'disabled')+'>Continue to B2B KYC →</button></div></div>';
+}
+function selPlan(id){var all=[];['goa','belagavi'].forEach(function(r){['lite','max','corp'].forEach(function(b){if(PLANS[r]&&PLANS[r][b])all=all.concat(PLANS[r][b]);});});S.plan=all.find(function(p){return p.id===id;});render();}
+
+// ═══ P5: B2B KYC ════════════════════════════════════════════════════════
+// Sub-phases: 0=company docs, 1=signatory identity, 2=board resolution, 3=CAF+eSign, 4=KYC result
+function p5_kyc(){
+  if(S.kycSubPh===0)return p5_0_companyDocs();
+  if(S.kycSubPh===1)return p5_1_sigKYC();
+  if(S.kycSubPh===2)return p5_2_boardRes();
+  if(S.kycSubPh===3)return p5_3_caf();
+  if(S.kycSubPh===4)return p5_4_kycResult();
+  return p5_0_companyDocs();
+}
+
+// ─ P5.0: COMPANY DOCUMENTS ─────────────────────────────────────────────
+function p5_0_companyDocs(){
+  var docs=[
+    {key:'docCoI',icon:'📜',name:'Certificate of Incorporation',desc:'Issued by MCA / Registrar of Companies',req:true,up:S.docCoI},
+    {key:'docGST',icon:'🏛️',name:'GST Registration Certificate',desc:'Must match GSTIN: '+esc(S.gstin||'entered'),req:true,up:S.docGST},
+    {key:'docPAN',icon:'💳',name:'Company PAN Card',desc:'PAN of the company / organisation',req:true,up:S.docPAN},
+    {key:'docMOA',icon:'📋',name:'Memorandum & Articles of Association',desc:'Required for Pvt. Ltd. / Ltd. companies',req:false,up:S.docMOA},
+  ];
+  var allReqDone=S.docCoI&&S.docGST&&S.docPAN;
+  return '<div class="card kc"><div class="ch">'+
+    subKycHead(0)+
+    '<h2 style="font-size:21px;font-weight:800;margin-bottom:5px;letter-spacing:-.4px">Company documents</h2>'+
+    '<p style="color:var(--muted);font-size:13px">Upload documents for '+esc(S.legalName||'your company')+' — DOT Unified License requirement</p></div>'+
+    '<div class="cb">'+
+
+    '<div style="background:var(--surface);border-radius:var(--r);padding:11px 13px;margin-bottom:14px;display:flex;align-items:center;gap:11px">'+
+      '<div style="width:36px;height:36px;border-radius:50%;background:var(--navy2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;font-family:IBM Plex Mono,monospace">'+initials(S.legalName)+'</div>'+
+      '<div><div style="font-size:13px;font-weight:700">'+esc(S.legalName)+'</div>'+
+      '<div style="font-size:11px;color:var(--muted)">'+esc(S.gstin)+(S.cin?' · '+esc(S.cin):'')+'</div></div>'+
+      '<div style="margin-left:auto"><span style="background:var(--gbg);color:var(--green);font-size:10px;padding:2px 9px;border-radius:50px;font-weight:700">GST Verified</span></div>'+
+    '</div>'+
+
+    '<div class="doc-list">'+
+    docs.map(function(d){return '<div class="doc-item '+(d.up?'up':d.req?'req-up':'')+'">'+
+      '<span class="doc-icon">'+d.icon+'</span>'+
+      '<div class="doc-info">'+
+        '<div class="doc-name">'+d.name+(d.req?' <span style="color:var(--red);font-size:11px">*</span>':'')+'</div>'+
+        '<div class="doc-desc">'+d.desc+'</div>'+
+      '</div>'+
+      '<div class="doc-action">'+
+        (d.up?'<div class="doc-status">✅ Uploaded</div>':
+        '<button class="doc-upload-btn" onclick="S.'+d.key+'=true;render()">'+d.req?'Upload':'Upload (opt.)'+' ↑</button>')+
+      '</div>'+
+    '</div>';}).join('')+
+    '</div>'+
+
+    '<div style="background:var(--pbg);border:1px solid var(--pbr);border-radius:var(--r);padding:11px 13px;font-size:11px;color:#5B21B6;line-height:1.55">'+
+      '🔒 <strong>DOT / UL Agreement Compliance:</strong> All company documents are stored as part of the Customer Application Form (CAF) as mandated by Condition 30 of the Unified License Agreement. Documents are encrypted, stored for 3 years minimum (CERT-In: 5 years), and accessible to DOT/TERM Cell for audit.'+
+    '</div>'+
+    '</div>'+
+    '<div class="cn"><button class="bk" onclick="S.ph=4;render()">← Back</button>'+
+    '<button class="bp" onclick="if('+allReqDone+'){S.kycSubPh=1;render()}" '+(allReqDone?'':'disabled')+'>Continue to Signatory KYC →</button></div></div>';
+}
+
+// ─ P5.1: SIGNATORY KYC ─────────────────────────────────────────────────
+function p5_1_sigKYC(){
+  var sp=S.sigKycPhase||0; // 0=method, 1=doc upload, 2=ocr, 3=selfie, 4=liveness, 5=face match, 6=verify
+  if(sp===0)return p5_1_method();
+  if(sp===1)return p5_1_docUpload();
+  if(sp===2)return p5_1_ocr();
+  if(sp===3)return p5_1_selfie();
+  if(sp===4)return p5_1_liveness();
+  if(sp===5)return p5_1_faceMatch();
+  if(sp===6)return p5_1_verifyResult();
+  return p5_1_method();
+}
+
+function p5_1_method(){
+  return '<div class="card kc"><div class="ch">'+subKycHead(1)+
+    '<h2 style="font-size:21px;font-weight:800;margin-bottom:5px;letter-spacing:-.4px">Signatory identity verification</h2>'+
+    '<p style="color:var(--muted);font-size:13px">KYC for '+esc(S.sigName||'Authorised Signatory')+' ('+esc(S.sigDesig||'Signatory')+')</p></div>'+
+    '<div class="cb">'+
+    '<div style="background:var(--surface);border-radius:var(--r);padding:11px 13px;margin-bottom:14px;display:flex;align-items:center;gap:11px">'+
+      '<div style="width:36px;height:36px;border-radius:50%;background:var(--purple);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#fff;font-family:IBM Plex Mono,monospace">'+initials(S.sigName)+'</div>'+
+      '<div><div style="font-size:13px;font-weight:700">'+esc(S.sigName)+'</div>'+
+      '<div style="font-size:11px;color:var(--muted)">'+esc(S.sigDesig)+(S.sigMobile?' · +91 '+S.sigMobile:'')+'</div></div>'+
+      '<div style="margin-left:auto"><span style="background:var(--pbg);color:var(--purple);font-size:10px;padding:2px 9px;border-radius:50px;font-weight:700">Authorised Signatory</span></div>'+
+    '</div>'+
+    '<div class="kyc-method-grid">'+
+      kmCard('aadhaar','🆔','Offline Aadhaar XML','Download from myaadhaar.uidai.gov.in','kb-rec','✓ Recommended')+
+      kmCard('digilocker','📁','DigiLocker','Fetch govt. docs digitally','kb-ins','⚡ Instant')+
+      kmCard('upload','📤','Manual Upload','POI + POA documents','kb-man','2–4 hr review')+
+    '</div>'+
+    (S.sigKycMethod?
+    '<div style="background:var(--surface);border-radius:var(--r);padding:12px 14px;margin-bottom:13px;font-size:12px;color:var(--muted);line-height:1.7">'+
+      '<div style="font-weight:700;color:var(--text);margin-bottom:5px">What you\'ll need:</div>'+
+      (S.sigKycMethod==='aadhaar'?
+        '1. Download Aadhaar Offline XML from myaadhaar.uidai.gov.in<br>2. Share the ZIP file here (max 2MB)<br>3. Quick selfie + liveness check<br><span style="color:var(--green);font-weight:600">✓ Aadhaar number masked (last 4 digits only stored) — Telegraph Act §4(6)</span>':
+       S.sigKycMethod==='digilocker'?
+        '1. Log in to DigiLocker with your Aadhaar-linked mobile OTP<br>2. Authorise sharing of Aadhaar / PAN / Driving Licence<br>3. Quick selfie + liveness check<br><span style="color:var(--green);font-weight:600">✓ Digitally signed — legally equivalent to originals</span>':
+        '1. Upload valid POI (Aadhaar / PAN / Passport / DL)<br>2. Upload valid POA (Aadhaar / Utility Bill / DL)<br>3. Upload passport-size photo<br><span style="color:var(--amber);font-weight:600">⏱ Manual review — 2–4 hours</span>')+
+    '</div>'+
+    '<button class="bpu" onclick="S.sigKycPhase=1;render()">Begin Signatory Verification →</button>':'') +
+    '</div>'+
+    '<div class="cn"><button class="bk" onclick="S.kycSubPh=0;render()">← Back</button></div></div>';
+}
+function kmCard(val,icon,name,sub,badgeClass,badgeTxt){
+  var sel=S.sigKycMethod===val;
+  return '<div class="km-card '+(sel?'sel':'')+'" onclick="S.sigKycMethod=\''+val+'\';render()">'+
+    '<span class="km-icon">'+icon+'</span>'+
+    '<div class="km-name">'+name+'</div>'+
+    '<div class="km-sub">'+sub+'</div>'+
+    '<span class="km-badge '+badgeClass+'">'+badgeTxt+'</span>'+
+  '</div>';
+}
+
+function p5_1_docUpload(){
+  var lbl=S.sigKycMethod==='aadhaar'?'Aadhaar Offline XML (.zip)':S.sigKycMethod==='digilocker'?'DigiLocker Authorization':'Proof of Identity document';
+  return '<div class="card kc"><div class="ch">'+subKycHead(1)+
+    '<h2 style="font-size:21px;font-weight:800;margin-bottom:5px;letter-spacing:-.4px">Upload document</h2>'+
+    '<p style="color:var(--muted);font-size:13px">'+esc(S.sigName)+'\'s identity document — encrypted at rest</p></div>'+
+    '<div class="cb">'+
+    '<div class="doc-upload '+(S.sigDocUploaded?'up':'')+'" onclick="'+(S.sigDocUploaded?'':'simDocUpload()')+'" style="cursor:'+(S.sigDocUploaded?'default':'pointer')+'">'+
+      (S.sigDocUploaded?'<span class="du-icon">✅</span><div class="du-title" style="color:var(--green)">'+lbl+' — Uploaded</div><div class="du-sub" style="color:var(--green)">File verified securely</div>':
+       '<span class="du-icon">📎</span><div class="du-title">Tap to upload '+lbl+'</div><div class="du-sub">Max 5MB · JPG · PNG · PDF'+(S.sigKycMethod==='aadhaar'?' · ZIP':'')+'</div>')+
+    '</div>'+
+    (S.sigKycMethod==='upload'?
+    '<div class="doc-upload '+(S.sigDocUploaded2?'up':'')+'" onclick="'+(S.sigDocUploaded2?'':'simDocUpload2()')+'" style="cursor:'+(S.sigDocUploaded2?'default':'pointer')+'">'+
+      (S.sigDocUploaded2?'<span class="du-icon">✅</span><div class="du-title" style="color:var(--green)">Proof of Address — Uploaded</div>':
+       '<span class="du-icon">🏠</span><div class="du-title">Upload Proof of Address</div><div class="du-sub">Utility bill · Bank statement · Aadhaar</div>')+
+    '</div>':'') +
+    '<div class="warn-box">🔐 <strong>Privacy:</strong> Aadhaar number masked (XXXX XXXX last4). Core biometrics never stored. Telegraph Act §4(6) + UIDAI compliant.</div>'+
+    '</div>'+
+    '<div class="cn"><button class="bk" onclick="S.sigKycPhase=0;render()">← Back</button>'+
+    '<button class="bp" onclick="if(S.sigDocUploaded){proceedToOCR()}" '+(S.sigDocUploaded?'':'disabled')+'>Extract Data →</button></div></div>';
+}
+function simDocUpload(){setTimeout(function(){S.sigDocUploaded=true;render();},600);}
+function simDocUpload2(){setTimeout(function(){S.sigDocUploaded2=true;render();},600);}
+function proceedToOCR(){
+  S.sigKycPhase=2;S.sigOcrPh=0;render();
+  var fn=S.sigName||'Rajesh Kumar';
+  var fields={name:fn,dob:'22-Apr-1982',addr:esc(S.regAddr.substring(0,60))||'Panaji, Goa - 403001',doc:S.sigKycMethod==='aadhaar'?'XXXX XXXX '+(Math.floor(1000+Math.random()*9000)):S.sigKycMethod==='digilocker'?'PAN: '+fn.split(' ').map(function(w){return w[0];}).join('')+'DE1234F':'DL-GA-042010'+Math.floor(10000+Math.random()*90000)};
+  var keys=['name','dob','addr','doc'];var i=0;
+  function next(){S.sigOcrPh=i+1;render();setTimeout(function(){S.sigOcrFields[keys[i]]=fields[keys[i]];i++;if(i<4)setTimeout(next,700);else{S.sigOcrPh=5;render();}},850);}
+  setTimeout(next,400);
+}
+
+function p5_1_ocr(){
+  var rows=[{l:'Full Name',k:'name'},{l:'Date of Birth',k:'dob'},{l:'Address',k:'addr'},{l:'Document ID',k:'doc'}];
+  var allDone=S.sigOcrPh>=5;
+  return '<div class="card kc"><div class="ch">'+subKycHead(1)+
+    '<h2 style="font-size:21px;font-weight:800;margin-bottom:5px">Reading document…</h2>'+
+    '<p style="color:var(--muted);font-size:13px">AI-powered OCR extracting signatory details</p></div>'+
+    '<div class="cb">'+
+    '<div class="ocr-box"><div class="ocr-title">📄 Extracting data '+(allDone?'— complete':'<span style="animation:spin .8s linear infinite;display:inline-block">⟳</span>')+'</div>'+
+      rows.map(function(r,i){var v=S.sigOcrFields[r.k]||'';return '<div class="ocr-row">'+
+        '<div class="ocr-dot '+(S.sigOcrPh>i+1?'dn':S.sigOcrPh===i+1?'pg':'pn')+'"></div>'+
+        '<span style="font-size:12px;font-weight:500">'+r.l+'</span>'+
+        '<span class="ocr-val '+(v?'ok':'')+'">'+( v||( S.sigOcrPh===i+1?'…reading…':'—'))+'</span>'+
+      '</div>';}).join('')+
+    '</div>'+
+    (allDone?
+    '<div style="background:var(--gbg);border:1.5px solid var(--gbr);border-radius:var(--r);padding:12px 14px;margin-bottom:12px">'+
+      '<div style="font-size:12px;font-weight:700;color:var(--green);margin-bottom:7px">✅ Data extracted — please verify</div>'+
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">'+
+        rows.map(function(r){return'<div><div style="font-size:9px;color:var(--hint)">'+r.l+'</div><div style="font-size:11px;font-weight:700">'+esc(S.sigOcrFields[r.k]||'—')+'</div></div>';}).join('')+
+      '</div></div>'+
+    '<button class="bpu" onclick="S.sigKycPhase=3;render()">Correct — Take Selfie →</button>':'')+
+    '</div>'+
+    '<div class="cn"><button class="bk" onclick="S.sigKycPhase=1;render()">← Back</button></div></div>';
+}
+
+function p5_1_selfie(){
+  return '<div class="card kc"><div class="ch">'+subKycHead(1)+
+    '<h2 style="font-size:21px;font-weight:800;margin-bottom:5px">Selfie capture</h2>'+
+    '<p style="color:var(--muted);font-size:13px">We\'ll match this to the document photo for '+esc(S.sigName)+'</p></div>'+
+    '<div class="cb">'+
+    '<div class="cam-box '+(S.sigSelfiePh===1?'active':S.sigSelfiePh>1?'done':'')+'">'+
+      '<div class="cam-frame '+(S.sigSelfiePh===1?'live':'')+'">'+
+        (S.sigSelfiePh===0?'<span style="font-size:36px">📷</span>':S.sigSelfiePh===1?'<span style="font-size:48px">😐</span><div class="cam-scan"></div>':'<span style="font-size:44px">🤳</span>')+
+      '</div>'+
+      (S.sigSelfiePh===0?
+        '<div style="font-size:13px;font-weight:700;margin-bottom:4px">Position face in frame</div>'+
+        '<div style="font-size:11px;color:var(--muted);margin-bottom:12px">Good lighting · Remove glasses if any</div>'+
+        '<button class="bpu" onclick="captureSelfie()" style="width:auto;padding:9px 22px">📸 Capture Selfie</button>':
+       S.sigSelfiePh===1?'<div style="font-size:12px;font-weight:600;color:var(--teal)">Hold still…</div>':
+       '<div style="font-size:13px;font-weight:700;color:var(--green);margin-bottom:4px">✅ Selfie captured</div>'+
+       '<div style="font-size:11px;color:var(--muted)">Date/time stamped · Ready for liveness check</div>')+
+    '</div>'+
+    (S.sigSelfiePh>1?
+    '<div style="background:var(--gbg);border:1.5px solid var(--gbr);border-radius:var(--r);padding:10px 12px;font-size:11px;color:#065F46;margin-bottom:12px">📸 Selfie captured · Timestamped · Ready for AI liveness analysis</div>'+
+    '<button class="bpu" onclick="S.sigKycPhase=4;render()">Run Liveness Check →</button>':'')+
+    '</div>'+
+    '<div class="cn"><button class="bk" onclick="S.sigKycPhase=2;render()">← Back</button></div></div>';
+}
+function captureSelfie(){S.sigSelfiePh=1;render();setTimeout(function(){S.sigSelfiePh=2;render();},2000);}
+
+function p5_1_liveness(){
+  var score=S.sigLiveness,done=score>=100;
+  return '<div class="card kc"><div class="ch">'+subKycHead(1)+
+    '<h2 style="font-size:21px;font-weight:800;margin-bottom:5px">Liveness detection</h2>'+
+    '<p style="color:var(--muted);font-size:13px">Confirming '+esc(S.sigName)+' is physically present — not a photo</p></div>'+
+    '<div class="cb">'+
+    '<div class="cam-box '+(done?'done':'active')+'">'+
+      '<div class="cam-frame '+(done?'':'live')+'">'+
+        (done?'<span style="font-size:44px">✅</span>':'<span style="font-size:44px">🔍</span>')+
+      '</div>'+
+      (!done?
+      '<div style="font-size:13px;font-weight:600;margin-bottom:7px">'+(score===0?'Start passive liveness detection':'Analysing facial depth…')+'</div>'+
+      '<div class="lv-bar" style="margin:0 20px 10px"><div class="lv-fill" style="width:'+score+'%"></div></div>'+
+      '<div style="font-size:11px;color:var(--muted)">'+(score<30?'Detecting face contours…':score<65?'Checking blink pattern and head movement…':'Verifying 3D depth map…')+'</div>'+
+      (score===0?'<button class="bpu" onclick="runLiveness()" style="width:auto;padding:9px 22px;margin-top:12px">Start Liveness Test</button>':''):
+      '<div style="font-size:13px;font-weight:700;color:var(--green);margin-bottom:4px">Real person confirmed</div>'+
+      '<div style="font-size:11px;color:var(--muted)">Passive AI detection · 99.2% confidence · No action required</div>')+
+    '</div>'+
+    (done?
+    '<div style="background:var(--gbg);border:1.5px solid var(--gbr);border-radius:var(--r);padding:10px 12px;font-size:11px;color:#065F46;margin-bottom:12px">✅ Liveness score: 99.2% · Anti-spoofing: PASS · 3D depth: VERIFIED</div>'+
+    '<button class="bpu" onclick="S.sigKycPhase=5;render()">Run Face Match →</button>':'')+
+    '</div>'+
+    '<div class="cn"><button class="bk" onclick="S.sigKycPhase=3;render()">← Back</button></div></div>';
+}
+function runLiveness(){
+  var s=0;
+  S.sigLiveness=0;render();
+  var t=setInterval(function(){s+=Math.floor(Math.random()*18)+8;S.sigLiveness=Math.min(s,100);render();if(S.sigLiveness>=100)clearInterval(t);},200);
+}
+
+function p5_1_faceMatch(){
+  var sc=S.sigFaceScore,st=S.sigFaceStatus;
+  return '<div class="card kc"><div class="ch">'+subKycHead(1)+
+    '<h2 style="font-size:21px;font-weight:800;margin-bottom:5px">Face match</h2>'+
+    '<p style="color:var(--muted);font-size:13px">Matching live selfie to document photo for '+esc(S.sigName)+'</p></div>'+
+    '<div class="cb">'+
+    '<div class="fm-row" style="justify-content:center">'+
+      '<div class="fm-photo"><span>🤳</span></div>'+
+      '<div class="fm-vs" style="color:'+(st==='pass'?'var(--green)':st==='fail'?'var(--red)':'var(--hint)')+'">'+( st==='pass'?'✅':st==='fail'?'❌':sc>0?Math.round(sc)+'%':'VS')+'</div>'+
+      '<div class="fm-photo"><span>🪪</span></div>'+
+    '</div>'+
+    (sc===0?'<button class="bpu" onclick="runFaceMatch()">Run Face Match</button>':
+     st===''?'<div style="text-align:center;padding:14px;color:var(--muted);font-size:13px"><span style="animation:spin .8s linear infinite;display:inline-block">⟳</span> Analysing facial features…</div>':
+     st==='pass'?
+       '<div class="fm-result pass"><span style="font-size:20px">✅</span><div><div style="font-weight:700;font-size:13px;color:var(--green)">Face matched — '+esc(S.sigName)+'</div><div style="font-size:11px;color:var(--muted)">Similarity: '+sc+'% · Threshold: 85% · PASS</div></div></div>'+
+       '<button class="bpu" onclick="runSigKycVerify()">Complete Signatory Verification →</button>':
+       '<div class="fm-result fail"><span style="font-size:20px">❌</span><div><div style="font-weight:700;font-size:13px;color:var(--red)">Match score: '+sc+'% — Manual review</div><div style="font-size:11px;color:var(--muted)">Routed to compliance team · 2–4 hour review</div></div></div>'+
+       '<button class="bpu" onclick="runSigKycVerify()">Submit for Manual Review →</button>')+
+    '</div>'+
+    '<div class="cn"><button class="bk" onclick="S.sigKycPhase=4;render()">← Back</button></div></div>';
+}
+function runFaceMatch(){
+  S.sigFaceScore=0;S.sigFaceStatus='';render();
+  setTimeout(function(){S.sigFaceScore=Math.floor(Math.random()*8)+88;render();setTimeout(function(){S.sigFaceStatus='pass';render();},700);},1400);
+}
+function runSigKycVerify(){
+  S.sigKycVerifyPh=1;S.sigKycPhase=6;render();
+  setTimeout(function(){S.sigKycVerifyPh=2;S.sigKycApproved=true;render();},2400);
+}
+
+function p5_1_verifyResult(){
+  if(S.sigKycVerifyPh<2){
+    return '<div class="card kc"><div class="ch">'+subKycHead(1)+
+      '<h2 style="font-size:21px;font-weight:800;margin-bottom:5px">Verifying identity…</h2>'+
+      '<p style="color:var(--muted);font-size:13px">Running compliance checks</p></div>'+
+      '<div class="cb"><div class="vr-box">'+
+        '<div class="vr-spin"></div>'+
+        '<div style="font-size:14px;font-weight:700;margin-bottom:4px">Running DOT compliance checks…</div>'+
+        '<div style="font-size:11px;color:var(--muted)">UIDAI · Telegraph Act §4 · Fraud DB · CKYC Registry</div>'+
+      '</div></div></div>';
+  }
+  return '<div class="card kc"><div class="ch"><div class="badge bd-g">✅ Signatory KYC Approved</div>'+
+    '<h2 style="font-size:21px;font-weight:800;margin-bottom:5px">'+esc(S.sigName)+' verified</h2>'+
+    '<p style="color:var(--muted);font-size:13px">Authorised signatory identity confirmed — proceed to board resolution</p></div>'+
+    '<div class="cb">'+
+    '<div class="vr-box"><div class="vr-icon" style="background:var(--gbg)">✅</div>'+
+      '<div style="font-size:14px;font-weight:700;margin-bottom:3px">Auto-approved · 100% digital</div>'+
+      '<div class="vr-score">Match: '+S.sigFaceScore+'% · Liveness: 99% · PASS</div>'+
+    '</div>'+
+    '<div style="background:var(--surface);border-radius:var(--r);padding:11px 13px;margin-bottom:12px">'+
+      [['🪪','Aadhaar/ID verified','✅'],['📸','Liveness detection passed','✅'],['🤳','Face match passed ('+S.sigFaceScore+'%)','✅'],['📋','CKYC registry checked','✅']].map(function(r){return'<div style="display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--border);font-size:12px"><span>'+r[0]+'</span><span style="flex:1">'+r[1]+'</span><span style="color:var(--green);font-weight:700">'+r[2]+'</span></div>';}).join('')+
+    '</div>'+
+    '<button class="bpu" onclick="S.kycSubPh=2;render()">Continue to Board Resolution →</button>'+
+    '</div>'+
+    '<div class="cn"><button class="bk" onclick="S.kycSubPh=1;S.sigKycPhase=0;render()">← Redo</button></div></div>';
+}
+
+// ─ P5.2: BOARD RESOLUTION ──────────────────────────────────────────────
+function p5_2_boardRes(){
+  var allDone=S.boardResUploaded&&S.authLetterUploaded;
+  return '<div class="card kc"><div class="ch">'+subKycHead(2)+
+    '<h2 style="font-size:21px;font-weight:800;margin-bottom:5px">Board Resolution & Authority</h2>'+
+    '<p style="color:var(--muted);font-size:13px">Confirm '+esc(S.sigName)+'\'s authority to sign — DOT CAF requirement</p></div>'+
+    '<div class="cb">'+
+
+    '<div style="background:var(--pbg);border:1px solid var(--pbr);border-radius:var(--r);padding:12px 14px;margin-bottom:14px;font-size:12px;color:#5B21B6;line-height:1.6">'+
+      '📋 <strong>Why this is required:</strong> DOT\'s Unified License Agreement (Condition 34.4) requires that the person signing the Customer Application Form must be formally authorised by the company. This is verified via a Board Resolution or Authorization Letter before the CAF is generated.'+
+    '</div>'+
+
+    '<div class="doc-list">'+
+      docUploadItem('boardRes','📄','Board Resolution / Authorization Letter','Certified copy of board resolution authorising '+esc(S.sigDesig||'signatory')+' to execute telecom agreements on behalf of the company',true,S.boardResUploaded,function(){S.boardResUploaded=true;})+
+      docUploadItem('authLetter','✉️','Signatory Authorization Letter','Signed letter on company letterhead confirming authority to sign CAF and commercial agreement',false,S.authLetterUploaded,function(){S.authLetterUploaded=true;})+
+    '</div>'+
+
+    '<div style="background:var(--surface);border-radius:var(--r);padding:11px 13px;margin-bottom:12px">'+
+      '<div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;margin-bottom:8px">Document specifications</div>'+
+      [['Format accepted','PDF, JPG, PNG (max 10MB each)'],['Language','English or with certified translation'],['Validity','Board Resolution must be dated within 2 years'],['Notarisation','Required for foreign entities only']].map(function(r){return'<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);font-size:11px"><span style="color:var(--muted)">'+r[0]+'</span><span style="font-weight:600">'+r[1]+'</span></div>';}).join('')+
+    '</div>'+
+
+    (S.boardResUploaded?
+    '<div style="background:var(--gbg);border:1.5px solid var(--gbr);border-radius:var(--r);padding:11px 13px;font-size:12px;color:#065F46;margin-bottom:12px">'+
+      '✅ Board Resolution uploaded · '+esc(S.sigName)+' confirmed as authorised signatory for '+esc(S.legalName)+
+    '</div>':'') +
+
+    '</div>'+
+    '<div class="cn"><button class="bk" onclick="S.kycSubPh=1;S.sigKycPhase=6;render()">← Back</button>'+
+    '<button class="bp" onclick="if('+S.boardResUploaded+'){S.kycSubPh=3;S.cafNumber=\''+genCAF()+'\';render()}" '+(S.boardResUploaded?'':'disabled')+'>Generate & Sign CAF →</button></div></div>';
+}
+function docUploadItem(key,icon,name,desc,req,up,fn){
+  return '<div class="doc-item '+(up?'up':req?'req-up':'')+'">'+
+    '<span class="doc-icon">'+icon+'</span>'+
+    '<div class="doc-info"><div class="doc-name">'+name+(req?' <span style="color:var(--red);font-size:11px">*</span>':'')+'</div><div class="doc-desc">'+desc+'</div></div>'+
+    '<div class="doc-action">'+
+      (up?'<div class="doc-status">✅ Uploaded</div>':
+      '<button class="doc-upload-btn" onclick="S.'+(key==='boardRes'?'boardResUploaded':'authLetterUploaded')+'=true;render()">Upload ↑</button>')+
+    '</div></div>';
+}
+
+// ─ P5.3: CAF + eSIGN ───────────────────────────────────────────────────
+function p5_3_caf(){
+  var maskedAadhaar='XXXX XXXX '+(S.sigAadhaar||String(Math.floor(1000+Math.random()*9000)));
+  return '<div class="card kc"><div class="ch">'+subKycHead(3)+
+    '<h2 style="font-size:21px;font-weight:800;margin-bottom:5px">Review & Sign CAF</h2>'+
+    '<p style="color:var(--muted);font-size:13px">Auto-generated Customer Application Form — sign with Aadhaar eSign · IT Act §3A</p></div>'+
+    '<div class="cb">'+
+
+    // CAF preview
+    '<div class="caf-preview">'+
+      '<div class="caf-hdr"><div class="caf-hdr-title">B2B CUSTOMER APPLICATION FORM (DIGITAL)</div><div class="caf-hdr-num">'+esc(S.cafNumber)+'</div></div>'+
+      '<div class="caf-sec"><div class="caf-sec-title">Company Details (GST Verified)</div>'+
+        '<div class="caf-grid">'+
+          [['Legal Name',S.legalName],['GSTIN',S.gstin||'—'],['CIN',S.cin||'—'],['Company Type',S.selCo?S.selCo.type:'—'],['Registered Address',S.regAddr.substring(0,60)+'…'],['GST Status',S.selCo?S.selCo.status:'—']].map(function(r){return'<div class="caf-item"><div class="cl">'+r[0]+'</div><div class="cv'+(r[0]==='GSTIN'||r[0]==='CIN'?' m':'')+'">'+esc(r[1])+'</div></div>';}).join('')+
+        '</div>'+
+      '</div>'+
+      '<div class="caf-sec"><div class="caf-sec-title">Authorised Signatory (KYC Verified ✅)</div>'+
+        '<div class="caf-grid">'+
+          [['Signatory Name',S.sigName],['Designation',S.sigDesig],['Mobile','+91 '+S.sigMobile],['Email',S.sigEmail||'—'],['Aadhaar No.',maskedAadhaar],['PAN',S.sigPan||'—'],['KYC Method',S.sigKycMethod==='aadhaar'?'Offline Aadhaar XML':S.sigKycMethod==='digilocker'?'DigiLocker':'Manual Upload'],['Face Match',S.sigFaceScore+'% PASS']].map(function(r){return'<div class="caf-item"><div class="cl">'+r[0]+'</div><div class="cv m">'+esc(r[1])+'</div></div>';}).join('')+
+        '</div>'+
+      '</div>'+
+      '<div class="caf-sec"><div class="caf-sec-title">Service Details</div>'+
+        '<div class="caf-grid">'+
+          [['Plan Selected',S.plan?S.plan.name+' ('+S.plan.speed+' '+S.plan.su+')':'—'],['Monthly Price','₹'+fmt(S.plan?S.plan.price:0)+' + GST'],['SLA',S.plan&&S.plan.sla?S.plan.sla:'N/A'],['Support',S.plan&&S.plan.sup?S.plan.sup:'N/A'],['Installation Address',S.installAddrType==='same'?'Same as Registered':'Custom site'],['Service Region',S.region==='goa'?'Goa':'Belagavi']].map(function(r){return'<div class="caf-item"><div class="cl">'+r[0]+'</div><div class="cv">'+esc(r[1])+'</div></div>';}).join('')+
+        '</div>'+
+      '</div>'+
+      '<div class="caf-sec"><div class="caf-sec-title">Subscriber Declaration</div>'+
+        '<div style="font-size:11px;color:var(--muted);line-height:1.5">I, '+esc(S.sigName||'Authorised Signatory')+', being duly authorised as '+esc(S.sigDesig||'representative')+' of '+esc(S.legalName)+', hereby declare that all information is true and correct. I agree to use services only for lawful purposes and comply with the Indian Telegraph Act 1885, IT Act 2000, and Ethernet Xpress Terms of Service. I confirm DOT subscriber verification consent under Telecom Reforms 2021.</div>'+
+      '</div>'+
+    '</div>'+
+
+    // eSign
+    '<div class="esign-box '+(S.eSignSigned?'done':S.eSignOtpVerified?'active':'')+'">'+
+      '<div style="font-size:14px;font-weight:700;margin-bottom:3px">'+(S.eSignSigned?'✅ CAF Signed — Aadhaar eSign Applied':'🔏 Sign with Aadhaar eSign')+'</div>'+
+      '<div style="font-size:11px;color:var(--muted);margin-bottom:'+(S.eSignSigned?'0':'10')+'px">'+(S.eSignSigned?'Digitally signed · Non-repudiable · SHA-256 · IT Act §3A compliant':'OTP will be sent to Aadhaar-linked mobile of '+esc(S.sigName)+'')+'</div>'+
+      (!S.eSignSigned&&!S.eSignOtpSent?
+        '<button class="bpu" onclick="S.eSignOtpSent=true;render()" style="width:auto;padding:9px 20px">Send OTP to +91 '+esc(S.sigMobile||'XXXXXXXXXX')+'</button>'+
+        '<div style="margin-top:8px;font-size:11px;color:var(--muted)">Or: <span style="color:var(--teal);font-weight:600;cursor:pointer">Sign with DSC</span> · <span style="color:var(--teal);font-weight:600;cursor:pointer">Click-to-Sign (§65B)</span></div>':'') +
+      (S.eSignOtpSent&&!S.eSignOtpVerified?
+        '<div style="font-size:11px;color:var(--green);font-weight:600;margin-bottom:7px">✓ OTP sent to +91 '+esc(S.sigMobile)+' — enter below (hint: 1 2 3 4)</div>'+
+        '<div class="esign-otp">'+[0,1,2,3].map(function(i){return'<input type="number" maxlength="1" id="es'+i+'" oninput="handleESOtp('+i+',this)">';}).join('')+'</div>'+
+        '<button class="bpu" onclick="verifyESOtp()" style="width:auto;padding:9px 20px;margin-top:4px">Verify & Sign CAF</button>':'') +
+      (S.eSignOtpVerified&&!S.eSignSigned?'<div style="text-align:center;padding:12px"><span style="animation:spin .8s linear infinite;display:inline-block;font-size:20px">⟳</span><div style="font-size:11px;color:var(--muted);margin-top:5px">Applying digital signature via UIDAI eSign…</div></div>':'') +
+      (S.eSignSigned?
+        '<div class="sig-canvas"><div class="sig-text">'+(S.sigName.split(' ')[0]||'Signed')+'</div><div class="sig-meta">Aadhaar eSign<br>UIDAI ESP<br>'+new Date().toLocaleDateString('en-IN')+'</div></div>'+
+        '<div style="font-size:10px;color:var(--muted);margin-top:6px">🔒 DSC certificate applied · SHA-256 hash · Timestamped · IT Act §3A valid</div>':'') +
+    '</div>'+
+
+    (S.eSignSigned?
+    '<div style="background:var(--gbg);border:1.5px solid var(--gbr);border-radius:var(--r);padding:11px 13px;display:flex;align-items:center;gap:9px;margin-bottom:12px">'+
+      '<span style="font-size:16px">📋</span>'+
+      '<div><div style="font-size:12px;font-weight:700;color:var(--green)">CAF signed and submitted</div>'+
+      '<div style="font-size:10px;color:var(--muted)">Encrypted storage · 5-year CERT-In retention · DOT audit-ready · CAF No. '+esc(S.cafNumber)+'</div></div>'+
+    '</div>'+
+    '<button class="bp" style="width:100%;border-radius:50px;padding:13px;font-size:14px" onclick="S.kycSubPh=4;render()">View KYC Summary & Continue →</button>':'') +
+
+    '</div>'+
+    '<div class="cn"><button class="bk" onclick="S.kycSubPh=2;render()">← Back</button></div></div>';
+}
+function handleESOtp(i,el){var v=el.value.replace(/\D/g,'');el.value=v.slice(-1);if(v&&i<3)document.getElementById('es'+(i+1)).focus();}
+function verifyESOtp(){var v=[0,1,2,3].map(function(i){return(document.getElementById('es'+i)||{}).value||'';}).join('');if(v.length===4){S.eSignOtpVerified=true;render();setTimeout(function(){S.eSignSigned=true;render();},1800);}else{alert('Enter all 4 digits — hint: 1 2 3 4');}}
+
+// ─ P5.4: KYC RESULT ────────────────────────────────────────────────────
+function p5_4_kycResult(){
+  S.kycApproved=true;
+  return '<div class="card kc"><div class="ch"><div class="badge bd-g">✅ B2B KYC Complete</div>'+
+    '<h2 style="font-size:21px;font-weight:800;margin-bottom:5px">All KYC checks passed</h2>'+
+    '<p style="color:var(--muted);font-size:13px">Full B2B compliance verified · Proceed to schedule installation</p></div>'+
+    '<div class="cb">'+
+    '<div class="vr-box"><div class="vr-icon" style="background:var(--gbg)">✅</div>'+
+      '<div style="font-size:15px;font-weight:800;margin-bottom:4px">B2B KYC Approved</div>'+
+      '<div style="font-size:12px;color:var(--muted)">'+esc(S.legalName)+' · '+esc(S.sigName)+' ('+esc(S.sigDesig)+')</div>'+
+      '<div class="vr-score">CAF No. '+esc(S.cafNumber)+' · Signed & Filed</div>'+
+    '</div>'+
+    '<div style="background:var(--surface);border-radius:var(--r);padding:12px 14px;margin-bottom:14px">'+
+      '<div style="font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;margin-bottom:9px">KYC Checklist — All Complete</div>'+
+      [['🏛️','Company documents uploaded','Certificate of Incorporation · GST Certificate · PAN'],['✅','GST auto-population verified','GSTIN '+esc(S.gstin)+' · Active status confirmed'],['🪪','Signatory KYC approved',''+esc(S.sigName)+' · '+esc(S.sigKycMethod==='aadhaar'?'Offline Aadhaar':'DigiLocker')],['🤳','Face match passed','Similarity '+S.sigFaceScore+'% · Liveness 99%'],['📄','Board Resolution uploaded','Authority to sign confirmed'],['📋','CAF signed (Aadhaar eSign)','CAF No. '+esc(S.cafNumber)+' · IT Act §3A'],['🏛️','DOT compliance filed','UL Agreement · CERT-In 5-yr retention']].map(function(r){return'<div style="display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px"><span>'+r[0]+'</span><div style="flex:1"><strong>'+r[1]+'</strong><div style="font-size:10px;color:var(--muted)">'+r[2]+'</div></div><span style="color:var(--green);font-weight:700;font-size:11px;flex-shrink:0">✓</span></div>';}).join('')+
+    '</div>'+
+    '<button class="bp" style="width:100%;border-radius:50px;padding:13px;font-size:14px" onclick="S.ph=6;render()">Proceed to Schedule Installation →</button>'+
+    '</div>'+
+    '<div class="cn"><button class="bk" onclick="S.kycSubPh=3;render()">← Back to CAF</button></div></div>';
+}
+
+// Helper for sub-KYC phase progress header
+function subKycHead(current){
+  var steps=['Company Docs','Signatory KYC','Board Resolution','CAF + eSign','Result'];
+  var html='<div class="badge bd-p">🔒 B2B KYC — Step '+(current+1)+' of 5</div>'+
+    '<div style="display:flex;gap:5px;margin-bottom:12px;flex-wrap:wrap">';
+  steps.forEach(function(s,i){
+    var done=current>i,active=current===i;
+    html+='<div style="display:flex;align-items:center;gap:3px;flex-shrink:0">'+
+      '<div style="width:16px;height:16px;border-radius:50%;background:'+(done?'var(--purple)':active?'transparent':'transparent')+';border:2px solid '+(done?'var(--purple)':active?'var(--purple)':'rgba(124,58,237,.25)')+';display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:700;color:'+(done?'#fff':active?'var(--purple)':'rgba(124,58,237,.3)')+';">'+(done?'✓':i+1)+'</div>'+
+      '<span style="font-size:9px;font-weight:700;color:'+(done||active?'var(--purple)':'rgba(124,58,237,.35)')+'">'+s+'</span>'+
+      (i<steps.length-1?'<div style="width:12px;height:1px;background:'+(done?'var(--purple)':'rgba(124,58,237,.2)')+';margin:0 1px"></div>':'')+
+    '</div>';
+  });
+  return html+'</div>';
+}
+
+// ═══ P6: SCHEDULE ═══════════════════════════════════════════════════════
+function p6_schedule(){
+  var dates=getNextDates();
+  var installDisplay=S.installAddrType==='same'?esc(S.regAddr.substring(0,80)):esc((S.installAddr.l1||'')+' '+(S.installAddr.city||''));
+  return '<div class="card"><div class="ch"><div class="badge bd-t">📅 Schedule</div>'+
+    '<h2 style="font-size:21px;font-weight:800;margin-bottom:5px;letter-spacing:-.4px">Installation schedule</h2>'+
+    '<p style="color:var(--muted);font-size:13px">Confirm installation address and pick a date and time</p></div>'+
+    '<div class="cb">'+
+
+    (S.plan?'<div style="background:var(--surface);border-radius:var(--r);padding:10px 13px;margin-bottom:13px;display:flex;justify-content:space-between;align-items:center">'+
+      '<div style="font-size:12px;font-weight:700">✅ '+esc(S.plan.name)+' ('+S.plan.speed+' '+S.plan.su+')'+(S.plan.sla?' · SLA '+S.plan.sla:'')+'</div>'+
+      '<div style="font-size:14px;font-weight:800;color:var(--navy2);font-family:IBM Plex Mono,monospace">₹'+fmt(S.plan.price)+'/mo</div>'+
+    '</div>':'')+
+
+    '<div style="margin-bottom:13px"><label>Installation address</label>'+
+    '<div style="background:var(--bbg);border:1px solid var(--bbr);border-radius:var(--r);padding:10px 12px;font-size:13px;font-weight:600;color:var(--blue);margin-top:4px;display:flex;align-items:center;justify-content:space-between">'+
+      '<span>📍 '+installDisplay+'</span>'+
+      '<button onclick="S.ph=1;render()" style="background:transparent;border:1px solid var(--bbr);border-radius:50px;padding:3px 8px;font-size:10px;font-weight:700;color:var(--blue);cursor:pointer;font-family:inherit;flex-shrink:0;margin-left:8px">Edit</button>'+
+    '</div></div>'+
+
+    '<label style="display:block;margin-bottom:7px">Preferred installation date</label>'+
+    '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:13px">'+
+      dates.map(function(d){var sel=S.installDate===d.val;return'<div onclick="S.installDate=\''+d.val+'\';S.installDateLabel=\''+d.day+' '+d.num+' '+d.mon+'\';S.installSlot=\'\';render()" style="border:1.5px solid '+(sel?'var(--teal)':'var(--border)')+';border-radius:var(--r);padding:8px 4px;text-align:center;cursor:pointer;background:'+(sel?'rgba(11,114,133,.06)':'var(--card)')+';box-shadow:'+(sel?'0 0 0 3px rgba(11,114,133,.1)':'none')+'">'+
+        '<div style="font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px">'+d.day+'</div>'+
+        '<div style="font-size:17px;font-weight:700;font-family:IBM Plex Mono,monospace;line-height:1.2">'+d.num+'</div>'+
+        '<div style="font-size:9px;color:var(--muted)">'+d.mon+'</div>'+
+      '</div>';}).join('')+
+    '</div>'+
+
+    (S.installDate?
+    '<label style="display:block;margin-bottom:7px">Preferred time slot</label>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:13px">'+
+      SLOTS.map(function(t){var sel=S.installSlot===t;return'<div onclick="S.installSlot=\''+t+'\';render()" style="border:1.5px solid '+(sel?'var(--teal)':'var(--border)')+';border-radius:var(--r);padding:9px 7px;text-align:center;cursor:pointer;font-size:12px;font-weight:600;color:'+(sel?'var(--teal)':'var(--muted)')+';background:'+(sel?'rgba(11,114,133,.05)':'var(--card)')+';box-shadow:'+(sel?'0 0 0 3px rgba(11,114,133,.1)':'none')+'">🕐 '+t+'</div>';}).join('')+
+    '</div>':'')+
+
+    (S.installDate&&S.installSlot?
+    '<div style="background:var(--gbg);border:1.5px solid var(--gbr);border-radius:var(--r);padding:11px 13px">'+
+      '<div style="font-weight:700;color:var(--green);margin-bottom:2px">✅ Installation confirmed</div>'+
+      '<div style="font-size:12px;color:#166534">'+S.installDateLabel+' · '+S.installSlot+' · Engineer calls 30 min before arrival</div>'+
+    '</div>':'')+
+
+    '</div>'+
+    '<div class="cn"><button class="bk" onclick="S.ph=5;S.kycSubPh=4;render()">← Back</button>'+
+    '<button class="bp" onclick="if(S.installDate&&S.installSlot){S.ph=7;render()}" '+(S.installDate&&S.installSlot?'':'disabled')+'>Continue to Payment →</button></div></div>';
+}
+
+// ═══ P7: PAYMENT ════════════════════════════════════════════════════════
+function p7_payment(){
+  if(S.payProcessing){
+    return '<div class="card"><div style="text-align:center;padding:40px 20px">'+
+      '<div style="width:42px;height:42px;border:4px solid var(--border);border-top-color:var(--teal);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 12px"></div>'+
+      '<div style="font-size:16px;font-weight:700;margin-bottom:4px">Processing payment…</div>'+
+      '<div style="font-size:12px;color:var(--muted)">Do not close this window</div>'+
+      '<div style="font-size:10px;color:var(--hint);margin-top:9px">🔒 256-bit SSL secured</div>'+
+    '</div></div>';
+  }
+  var p=S.plan,planP=p?p.price:0,gst=gstAmt(planP),inst=500,total=planP+gst+inst;
+  var otpSec=!S.otpVerified?
+    '<div style="background:var(--surface);border-radius:var(--r);padding:12px;margin-bottom:12px;border:1.5px solid var(--border)">'+
+      '<div style="font-size:13px;font-weight:700;margin-bottom:2px">📱 Verify mobile number</div>'+
+      '<div style="font-size:11px;color:var(--muted);margin-bottom:8px">OTP to +91 '+S.mobile+'</div>'+
+      (!S.otpSent?'<button class="bp" onclick="S.otpSent=true;render()" style="padding:10px;font-size:13px;border-radius:50px">Send OTP to +91 '+S.mobile+'</button>':
+      '<div style="font-size:11px;color:var(--green);font-weight:600;margin-bottom:6px">✓ OTP sent — hint: 1 2 3 4</div>'+
+      '<div class="otp-row">'+[0,1,2,3].map(function(i){return'<input type="number" maxlength="1" id="otp'+i+'" oninput="hOtp('+i+',this)">';}).join('')+'</div>'+
+      '<button class="bp" onclick="vOtp()" style="padding:10px;font-size:13px;border-radius:50px;margin-top:6px">Verify OTP</button>')+
+    '</div>':
+    '<div style="display:flex;align-items:center;gap:8px;color:var(--green);font-weight:700;font-size:13px;padding:7px 0;margin-bottom:4px">'+
+      '<div style="width:20px;height:20px;background:var(--green);border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-size:9px">✓</div>'+
+      'Mobile verified — +91 '+S.mobile+'</div>';
+  var paySec=S.otpVerified?
+    '<label style="display:block;margin-bottom:7px">Payment method</label>'+
+    '<div class="pay-grid">'+
+      PAY.map(function(m){var sel=S.payMethod===m.id;return'<div class="pay-card '+(sel?'sel':'')+'" onclick="S.payMethod=\''+m.id+'\';render()"><div class="pay-icon">'+m.icon+'</div><div class="pay-nm">'+m.name+'</div><div class="pay-su">'+m.sub+'</div></div>';}).join('')+
+    '</div>'+
+    '<button class="bp" style="width:100%;border-radius:50px;padding:13px;font-size:15px" onclick="doPayment()" '+(S.payMethod?'':'disabled')+'>🔒 Pay ₹'+fmt(total)+' Securely</button>'+
+    '<div style="text-align:center;font-size:10px;color:var(--hint);margin-top:6px">256-bit SSL · Instant confirmation</div>':'';
+
+  return '<div class="card"><div class="ch"><div class="badge bd-t">💳 Payment</div>'+
+    '<h2 style="font-size:21px;font-weight:800;margin-bottom:5px;letter-spacing:-.4px">Review & Pay</h2>'+
+    '<p style="color:var(--muted);font-size:13px">Final step — confirm B2B order and pay securely</p></div>'+
+    '<div class="cb">'+
+
+    '<div style="background:var(--surface);border-radius:var(--r);padding:13px;margin-bottom:12px">'+
+      [['Company',S.legalName||'—'],['Plan',p?p.name+' ('+p.speed+' '+p.su+')':'—'],['SLA',p&&p.sla?p.sla:'N/A'],['KYC & CAF','✅ Signed · CAF '+S.cafNumber],['Installation',S.installDateLabel+' · '+S.installSlot],['Plan price','₹'+fmt(planP)+'/mo'],['GST (18%)','+ ₹'+fmt(gst)],['Installation fee','+ ₹'+fmt(inst)]].map(function(r,i,a){var last=i===a.length-1;return'<div class="review-row"><span class="rv-l">'+r[0]+'</span><span class="rv-v">'+esc(r[1])+'</span></div>';}).join('')+
+      '<div class="review-row total-row"><span class="rv-l">Total to pay today</span><span class="rv-v">₹'+fmt(total)+'</span></div>'+
+    '</div>'+
+
+    otpSec+paySec+
+    '</div>'+
+    '<div class="cn"><button class="bk" onclick="S.ph=6;render()">← Back</button></div></div>';
+}
+function hOtp(i,el){var v=el.value.replace(/\D/g,'');el.value=v.slice(-1);if(v&&i<3)document.getElementById('otp'+(i+1)).focus();}
+function vOtp(){var v=[0,1,2,3].map(function(i){return(document.getElementById('otp'+i)||{}).value||'';}).join('');if(v.length===4){S.otpVerified=true;render();}else{alert('Enter all 4 digits — hint: 1 2 3 4');}}
+function doPayment(){S.payProcessing=true;render();setTimeout(function(){S.payProcessing=false;S.ph=8;render();window.scrollTo(0,0);},2400);}
+
+// ═══ P8: SUCCESS ════════════════════════════════════════════════════════
+function p8_success(){
+  var p=S.plan,planP=p?p.price:0,gst=gstAmt(planP),inst=500;
+  var payMethodName=(PAY.find(function(m){return m.id===S.payMethod;})||{name:'online'}).name;
+  var d=new Date();d.setDate(d.getDate()+2);
+  var mons=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var actDate=d.getDate()+' '+mons[d.getMonth()]+' '+d.getFullYear();
+  return '<div class="card"><div class="succ-wrap">'+
+    '<div class="succ-icon">🎉</div>'+
+    '<div class="succ-tags">'+
+      '<span class="stag" style="background:var(--gbg);color:var(--green)">ORDER CONFIRMED</span>'+
+      '<span class="stag" style="background:var(--pbg);color:var(--purple)">KYC VERIFIED</span>'+
+      '<span class="stag" style="background:var(--bbg);color:var(--blue)">CAF SIGNED</span>'+
+      '<span class="stag" style="background:var(--gbg);color:var(--green)">B2B ACCOUNT ACTIVE</span>'+
+    '</div>'+
+    '<h2 style="font-size:22px;font-weight:800;margin-bottom:5px;letter-spacing:-.3px">Welcome, '+esc(S.legalName.split(' ')[0]||'there')+'!</h2>'+
+    '<p style="color:var(--muted);font-size:13px;max-width:380px;margin:0 auto 16px;line-height:1.5">Your B2B fiber order is confirmed and a dedicated account has been created for '+esc(S.legalName)+'.</p>'+
+
+    '<div style="background:var(--navy2);border-radius:var(--r);padding:14px;margin:0 0 14px;text-align:center">'+
+      '<div style="font-size:10px;font-weight:700;color:rgba(255,255,255,.4);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px">CAF Reference Number</div>'+
+      '<div style="font-size:22px;font-weight:800;color:var(--cyan);letter-spacing:3px;font-family:IBM Plex Mono,monospace">'+esc(S.cafNumber)+'</div>'+
+      '<div style="color:rgba(255,255,255,.35);font-size:10px;margin-top:4px">Store securely — required for all support, SLA, and billing queries</div>'+
+    '</div>'+
+
+    '<div style="background:var(--surface);border-radius:var(--r);padding:12px;text-align:left;margin-bottom:13px">'+
+      [['done','Order confirmed & CAF signed','CAF '+S.cafNumber+' · eSign · IT Act §3A'],
+       ['done','B2B KYC complete','Company docs · Signatory KYC · Board Resolution'],
+       ['done','Payment received','₹'+fmt(planP+gst+inst)+' via '+payMethodName],
+       ['done','Installation scheduled',S.installDateLabel+' · '+S.installSlot],
+       ['pend','Engineer site visit & activation','Expected '+actDate+' · '+( p?p.speed+' '+p.su+' · SLA '+( p.sla||'99.5%'):'')],
+       ['pend','Account manager assigned','Will contact '+esc(S.sigName)+' within 4 business hours'],
+      ].map(function(r){return'<div class="tl-item"><div class="tl-dot tl-'+r[0]+'"></div><div><div style="font-size:12px;font-weight:600;margin-bottom:1px">'+r[1]+'</div><div style="font-size:11px;color:var(--muted)">'+r[2]+'</div></div></div>';}).join('')+
+    '</div>'+
+
+    '<button style="background:#25D366;color:#fff;border:none;border-radius:50px;padding:11px;font-size:13px;font-weight:700;cursor:pointer;width:100%;margin-bottom:8px;font-family:inherit">💬 Send Order Summary to WhatsApp</button>'+
+
+    '<div style="background:var(--bbg);border:1px solid var(--bbr);border-radius:var(--r);padding:11px 13px;font-size:11px;color:var(--blue);margin-bottom:10px;text-align:left">'+
+      '🏢 <strong>B2B Next Steps:</strong> Your account manager will contact '+esc(S.sigDesig?S.sigName+' ('+S.sigDesig+')':S.sigName)+' within 4 business hours to confirm SLA agreement, static IP allocation, and route the installation team.'+
+    '</div>'+
+
+    '<div style="background:var(--surface);border-radius:var(--rs);padding:9px 11px;display:flex;align-items:flex-start;gap:7px;text-align:left">'+
+      '<span style="font-size:12px;flex-shrink:0">🏛️</span>'+
+      '<div style="font-size:10px;color:var(--muted);line-height:1.5"><strong style="color:var(--text)">DOT / UL Agreement Compliance:</strong> CAF stored per Telecom Reforms 2021 · CERT-In 5-year retention · Aadhaar masked §4(6) · Board Resolution archived · DPDP Act 2023 consent logged</div>'+
+    '</div>'+
+    '<div style="color:var(--hint);font-size:11px;margin-top:10px">Enterprise: 1800 266 4986 (Goa) · 1800 891 3070 (Belagavi) · b2b@expl.in</div>'+
+  '</div></div>';
+}
+
+// ═══ CARD HELPERS ════════════════════════════════════════════════════════
+function card(badgeCls,badgeTxt,h2,p,body,backBtns,nextBtns){
+  return '<div class="card"><div class="ch"><div class="badge bd-'+badgeCls+'">'+badgeTxt+'</div>'+
+    '<h2 style="font-size:21px;font-weight:800;margin-bottom:5px;letter-spacing:-.4px">'+h2+'</h2>'+
+    '<p style="color:var(--muted);font-size:13px">'+p+'</p></div>'+
+    '<div class="cb">'+body+'</div>'+
+    '<div class="cn">'+
+      (backBtns||[]).map(function(b){return b.fn?'<button class="bk" onclick="'+b.fn+'">'+b.lbl+'</button>':'';}).join('')+
+      (nextBtns||[]).map(function(b){return'<button class="bp" onclick="'+b.fn+'"'+(b.dis?' disabled':'')+'>'+b.lbl+'</button>';}).join('')+
+    '</div></div>';
+}
+function cardKyc(badgeTxt,h2,p,body,backBtns,nextBtns){
+  return '<div class="card kc"><div class="ch"><div class="badge bd-p">'+badgeTxt+'</div>'+
+    '<h2 style="font-size:21px;font-weight:800;margin-bottom:5px;letter-spacing:-.4px">'+h2+'</h2>'+
+    '<p style="color:var(--muted);font-size:13px">'+p+'</p></div>'+
+    '<div class="cb">'+body+'</div>'+
+    '<div class="cn">'+
+      (backBtns||[]).map(function(b){return b.fn?'<button class="bk" onclick="'+b.fn+'">'+b.lbl+'</button>':'';}).join('')+
+      (nextBtns||[]).map(function(b){return'<button class="bp" onclick="'+b.fn+'"'+(b.dis?' disabled':'')+'>'+b.lbl+'</button>';}).join('')+
+    '</div></div>';
+}
+
+// ─ INIT ─
+render();
+</script>
+</body>
+</html>
